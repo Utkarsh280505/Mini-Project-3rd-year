@@ -1,0 +1,74 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String          @id @default(uuid())
+  email        String          @unique
+  passwordHash String
+  name         String
+  role         String          @default("PATIENT")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  patient      PatientProfile?
+}
+
+model PatientProfile {
+  id             String              @id @default(uuid())
+  userId         String              @unique
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age            Int
+  gender         String
+  baselineMMSE   Float?              @default(30.0)
+  medicalHistory String?             @default("")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  sessions       AssessmentSession[]
+}
+
+model AssessmentSession {
+  id           String         @id @default(uuid())
+  patientId    String
+  patient      PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  clinicianId  String?
+  status       String         @default("CREATED") // CREATED, CAPTURING, PROCESSING, FUSED, UNDER_REVIEW, COMPLETED
+  notes        String?        @default("")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  modalityData ModalityData[]
+  riskReport   RiskReport?
+}
+
+model ModalityData {
+  id                String            @id @default(uuid())
+  sessionId         String
+  session           AssessmentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  modalityType      String            // "imaging", "speech", "motor", "cognitive"
+  rawDataJson       String
+  featureVectorJson String
+  riskScore         Float?
+  createdAt         DateTime          @default(now())
+}
+
+model RiskReport {
+  id                          String            @id @default(uuid())
+  sessionId                   String            @unique
+  session                     AssessmentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  fusedRiskScore              Float
+  confidenceIntervalLow       Float
+  confidenceIntervalHigh      Float
+  riskBand                    String            // "low risk", "moderate risk", "elevated risk"
+  mmseEstimate                Float?
+  modalityScoresJson          String
+  topContributingFeaturesJson String
+  heatmapPngBase64            String?
+  clinicianNotes              String?           @default("")
+  reviewedBy                  String?
+  reviewedAt                  DateTime?
+  createdAt                   DateTime          @default(now())
+}
