@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import NeuroBrain3D from './NeuroBrain3D';
 import HeatmapViewer from './HeatmapViewer';
+import PatientSupportChat from './ui/ai-thiking-orb-and-input';
 import {
   ArrowRight,
   ShieldCheck,
@@ -31,11 +32,32 @@ export default function AltoidaLanding({ onStartAssessment, onOpenClinician }) {
   const [showVideoModal, setShowVideoModal] = useState(false);
 
   // Clinical feasibility calculator states
-  const [patientsPerYear, setPatientsPerYear] = useState(1200);
-  const [waitlistWeeks, setWaitlistWeeks] = useState(14);
+  const [patientsPerYear, setPatientsPerYear] = useState(1500);
+  const [waitlistWeeks, setWaitlistWeeks] = useState(16);
+  const [costPerPatient, setCostPerPatient] = useState(650);
+  const [selectedPreset, setSelectedPreset] = useState('clinic');
 
-  const calculatedSavings = Math.round(patientsPerYear * 450); // $450 saved per patient in neuropsych burden
-  const reducedWaitlist = Math.max(2, Math.round(waitlistWeeks * 0.25)); // 75% waitlist time reduction
+  const savingsPerPatient = Math.round(costPerPatient * 0.70);
+  const calculatedSavings = Math.round(patientsPerYear * savingsPerPatient);
+  const reducedWaitlist = Math.max(2, Math.round(waitlistWeeks * 0.25));
+  const hoursReclaimed = Math.round(patientsPerYear * 2.25);
+
+  const applyPreset = (type) => {
+    setSelectedPreset(type);
+    if (type === 'clinic') {
+      setPatientsPerYear(1200);
+      setWaitlistWeeks(14);
+      setCostPerPatient(650);
+    } else if (type === 'hospital') {
+      setPatientsPerYear(3500);
+      setWaitlistWeeks(24);
+      setCostPerPatient(750);
+    } else if (type === 'network') {
+      setPatientsPerYear(8000);
+      setWaitlistWeeks(36);
+      setCostPerPatient(850);
+    }
+  };
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -47,7 +69,7 @@ export default function AltoidaLanding({ onStartAssessment, onOpenClinician }) {
   };
 
   return (
-    <div style={{ color: '#f8fafc', background: '#030712', minHeight: '100vh', position: 'relative', overflowX: 'hidden' }}>
+    <div className="neuro-landing" style={{ color: '#f8fafc', background: '#030712', minHeight: '100vh', position: 'relative', overflowX: 'hidden' }}>
 
       {/* ANNOUNCEMENT STRIP */}
       <div style={{
@@ -250,7 +272,7 @@ export default function AltoidaLanding({ onStartAssessment, onOpenClinician }) {
               </div>
 
               <p style={{ fontSize: '0.9rem', color: '#94a3b8', lineHeight: 1.6, marginBottom: '24px' }}>
-                Scikit-Learn powered multi-classifier models process raw signal arrays into precise continuous risk probabilities with 95% confidence intervals.
+                Scikit-Learn powered multi-classifier models process raw signal arrays into continuous risk probability outputs for transparent review.
               </p>
 
               {/* Interactive Modality Tabs */}
@@ -453,61 +475,159 @@ export default function AltoidaLanding({ onStartAssessment, onOpenClinician }) {
 
       {/* 5. INTERACTIVE CLINICAL FEASIBILITY CALCULATOR */}
       <section style={{ padding: '90px 24px', maxWidth: '1280px', margin: '0 auto' }}>
-        <div className="glass-panel glass-panel-glow" style={{ padding: '48px', borderRadius: '24px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#06b6d4', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' }}>
-              <Calculator size={16} /> Clinical Feasibility & Cost Calculator
+        <div className="glass-panel" style={{
+          padding: '44px',
+          borderRadius: '24px',
+          border: '1px solid rgba(6, 182, 212, 0.3)',
+          background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(3, 7, 18, 0.95) 100%)',
+          boxShadow: '0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(6, 182, 212, 0.15)'
+        }}>
+          {/* Header */}
+          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#06b6d4', fontSize: '0.82rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px', background: 'rgba(6, 182, 212, 0.1)', padding: '6px 14px', borderRadius: '20px', border: '1px solid rgba(6, 182, 212, 0.25)' }}>
+              <Calculator size={16} /> Clinical Feasibility & Health Network ROI Calculator
             </div>
-            <h3 style={{ fontSize: '2rem', fontWeight: 800, color: '#ffffff' }}>
-              Calculate Health Network Capacity & Waitlist Reduction
+            <h3 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', marginTop: '10px' }}>
+              Calculate Health System Capacity & Cost Savings
             </h3>
+            <p style={{ color: '#94a3b8', fontSize: '0.95rem', maxWidth: '650px', margin: '8px auto 0' }}>
+              Simulate patient throughput acceleration, waitlist time reduction, and budget savings achieved by integrating NeuroEarly digital biomarker screening.
+            </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px', alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Preset Buttons */}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '36px', flexWrap: 'wrap' }}>
+            {[
+              { id: 'clinic', label: 'Regional Memory Clinic', desc: '1,200 Patients/yr' },
+              { id: 'hospital', label: 'Major Academic Hospital', desc: '3,500 Patients/yr' },
+              { id: 'network', label: 'National Health Network', desc: '8,000 Patients/yr' }
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p.id)}
+                className={selectedPreset === p.id ? 'btn-primary' : 'btn-secondary'}
+                style={{
+                  padding: '10px 18px',
+                  borderRadius: '12px',
+                  fontSize: '0.82rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '2px'
+                }}
+              >
+                <span style={{ fontWeight: 700 }}>{p.label}</span>
+                <span style={{ fontSize: '0.72rem', opacity: 0.85 }}>({p.desc})</span>
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1.05fr 0.95fr', gap: '40px', alignItems: 'center' }}>
+            {/* Sliders Box */}
+            <div style={{ background: 'rgba(3, 7, 18, 0.6)', padding: '28px', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', flexDirection: 'column', gap: '24px' }}>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '8px' }}>
-                  <span>Annual Memory Screening Patients:</span>
-                  <strong style={{ color: '#06b6d4', fontFamily: 'Orbitron, sans-serif' }}>{patientsPerYear} Patients</strong>
+                  <span style={{ fontWeight: 600 }}>Annual Memory Screening Patients:</span>
+                  <strong style={{ color: '#06b6d4', fontFamily: 'Orbitron, sans-serif', fontSize: '0.98rem' }}>{patientsPerYear.toLocaleString()} Patients</strong>
                 </div>
                 <input
                   type="range"
                   min="200"
-                  max="5000"
+                  max="10000"
                   step="100"
                   value={patientsPerYear}
-                  onChange={(e) => setPatientsPerYear(parseInt(e.target.value))}
-                  style={{ width: '100%', accentColor: '#06b6d4', cursor: 'pointer' }}
+                  onChange={(e) => {
+                    setPatientsPerYear(parseInt(e.target.value));
+                    setSelectedPreset('custom');
+                  }}
+                  style={{ width: '100%', accentColor: '#06b6d4', cursor: 'pointer', height: '6px' }}
                 />
               </div>
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '8px' }}>
-                  <span>Current Neuropsych Waitlist (Weeks):</span>
-                  <strong style={{ color: '#8b5cf6', fontFamily: 'Orbitron, sans-serif' }}>{waitlistWeeks} Weeks</strong>
+                  <span style={{ fontWeight: 600 }}>Current Neuropsych Waitlist:</span>
+                  <strong style={{ color: '#8b5cf6', fontFamily: 'Orbitron, sans-serif', fontSize: '0.98rem' }}>{waitlistWeeks} Weeks</strong>
                 </div>
                 <input
                   type="range"
                   min="4"
-                  max="36"
+                  max="52"
                   step="2"
                   value={waitlistWeeks}
-                  onChange={(e) => setWaitlistWeeks(parseInt(e.target.value))}
-                  style={{ width: '100%', accentColor: '#8b5cf6', cursor: 'pointer' }}
+                  onChange={(e) => {
+                    setWaitlistWeeks(parseInt(e.target.value));
+                    setSelectedPreset('custom');
+                  }}
+                  style={{ width: '100%', accentColor: '#8b5cf6', cursor: 'pointer', height: '6px' }}
+                />
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '8px' }}>
+                  <span style={{ fontWeight: 600 }}>Avg. Neuropsych Eval Cost per Patient:</span>
+                  <strong style={{ color: '#10b981', fontFamily: 'Orbitron, sans-serif', fontSize: '0.98rem' }}>${costPerPatient}</strong>
+                </div>
+                <input
+                  type="range"
+                  min="300"
+                  max="1500"
+                  step="50"
+                  value={costPerPatient}
+                  onChange={(e) => {
+                    setCostPerPatient(parseInt(e.target.value));
+                    setSelectedPreset('custom');
+                  }}
+                  style={{ width: '100%', accentColor: '#10b981', cursor: 'pointer', height: '6px' }}
                 />
               </div>
             </div>
 
-            <div style={{ background: 'rgba(3, 7, 18, 0.8)', padding: '32px', borderRadius: '18px', border: '1px solid rgba(6, 182, 212, 0.3)', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Estimated Annual Health Network Savings</div>
-              <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#34d399', fontFamily: 'Orbitron, sans-serif', margin: '8px 0' }}>
-                ${calculatedSavings.toLocaleString()}
+            {/* Live Calculation Output Card */}
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)',
+              padding: '32px',
+              borderRadius: '20px',
+              border: '1px solid rgba(6, 182, 212, 0.35)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '20px'
+            }}>
+              <div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Estimated Annual Cost Savings</div>
+                <div style={{ fontSize: '2.6rem', fontWeight: 800, color: '#34d399', fontFamily: 'Orbitron, sans-serif', margin: '4px 0' }}>
+                  ${calculatedSavings.toLocaleString()}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Save ~${savingsPerPatient} per patient in diagnostic labor & clinical overhead</div>
               </div>
 
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, marginTop: '16px' }}>Projected Waitlist Reduction</div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'Orbitron, sans-serif', marginTop: '4px' }}>
-                {waitlistWeeks} Weeks → {reducedWaitlist} Weeks (-75%)
+              <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', fontWeight: 600 }}>Waitlist Reduction</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'Orbitron, sans-serif', marginTop: '4px' }}>
+                    {waitlistWeeks} wks → {reducedWaitlist} wks
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#34d399', fontWeight: 700 }}>-75% wait time</div>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', fontWeight: 600 }}>Clinician Hours Reclaimed</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#a855f7', fontFamily: 'Orbitron, sans-serif', marginTop: '4px' }}>
+                    {hoursReclaimed.toLocaleString()} Hrs/yr
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#a855f7', fontWeight: 700 }}>+300% throughput</div>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={onStartAssessment}
+                className="btn-primary"
+                style={{ width: '100%', marginTop: '6px', padding: '12px' }}
+              >
+                Request Custom Health System ROI Report <ArrowRight size={16} />
+              </button>
             </div>
           </div>
         </div>
@@ -613,6 +733,7 @@ export default function AltoidaLanding({ onStartAssessment, onOpenClinician }) {
           </div>
         </div>
       )}
+      <PatientSupportChat />
     </div>
   );
 }

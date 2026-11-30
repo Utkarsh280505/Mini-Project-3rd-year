@@ -1,0 +1,9 @@
+{
+  "preset": "at_risk",
+  "synthetic": true,
+  "modality": "cognitive",
+  "mmse_score": 21,
+  "moca_score": 18,
+  "recall_score": 4,
+  "attention_score": 5
+}

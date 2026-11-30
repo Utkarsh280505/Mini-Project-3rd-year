@@ -1,7 +1,7 @@
 import React from 'react';
 import { Cpu, Activity, ShieldAlert, Sparkles, HelpCircle } from 'lucide-react';
 
-export default function ExplainabilityCard({ topFeatures, modalityScores, fusedScore, confidenceInterval }) {
+export default function ExplainabilityCard({ topFeatures, modalityScores, fusedScore }) {
   // Normalize top features array
   let featuresList = [];
   if (Array.isArray(topFeatures)) {
@@ -48,9 +48,6 @@ export default function ExplainabilityCard({ topFeatures, modalityScores, fusedS
               fontFamily: 'Orbitron, sans-serif'
             }}>
               {(fusedScore * 100).toFixed(1)}%
-            </div>
-            <div style={{ fontSize: '0.68rem', color: '#64748b' }}>
-              CI 95%: [{(confidenceInterval?.[0] * 100 || (fusedScore * 95)).toFixed(1)}%, {(confidenceInterval?.[1] * 100 || (fusedScore * 105)).toFixed(1)}%]
             </div>
           </div>
         )}

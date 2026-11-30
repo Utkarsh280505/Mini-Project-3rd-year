@@ -1,0 +1,10 @@
+{
+  "preset": "at_risk",
+  "synthetic": true,
+  "modality": "speech",
+  "jitter": 0.9,
+  "shimmer": 0.7,
+  "pause_ratio": 0.4,
+  "pitch_var": 0.3,
+  "speech_rate": 2.5
+}

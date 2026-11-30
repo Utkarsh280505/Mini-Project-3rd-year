@@ -2,38 +2,62 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const prisma = require('../config/db');
 
+const normalizeEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+const normalizeName = (value) => (typeof value === 'string' ? value.trim() : '');
+const isValidEmail = (email) => {
+  const [localPart, domain, ...extraParts] = email.split('@');
+  if (!localPart || !domain || extraParts.length > 0 || /\s/.test(localPart) || email.length > 254) {
+    return false;
+  }
+
+  const domainLabels = domain.split('.');
+  return domainLabels.length > 1
+    && domainLabels[0].length >= 2
+    && domainLabels.every((label) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label))
+    && /^[a-z]{2,}$/i.test(domainLabels.at(-1));
+};
+const INVALID_EMAIL_MESSAGE = 'Enter a valid email address with a complete domain';
+
 const register = async (req, res) => {
   try {
     const { email, password, name, role = 'PATIENT', age, gender, baselineMMSE, medicalHistory } = req.body;
-
-    if (!email || !password || !name) {
-      return res.status(400).json({ error: 'Email, password, and name are required' });
+    const normalizedRole = typeof role === 'string' ? role.trim().toUpperCase() : '';
+    if (normalizedRole !== 'PATIENT') {
+      return res.status(403).json({ error: 'Staff accounts must be provisioned through an authorized process' });
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const normalizedEmail = normalizeEmail(email);
+    const normalizedPassword = typeof password === 'string' ? password.trim() : '';
+    const normalizedName = normalizeName(name);
+    if (!normalizedEmail || !normalizedPassword || !normalizedName) {
+      return res.status(400).json({ error: 'Email, password, and name are required' });
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({ error: INVALID_EMAIL_MESSAGE });
+    }
+
+    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (existingUser) {
       return res.status(400).json({ error: 'User with this email already exists' });
     }
 
     const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    const passwordHash = await bcrypt.hash(normalizedPassword, salt);
 
     const user = await prisma.user.create({
       data: {
-        email,
+        email: normalizedEmail,
         passwordHash,
-        name,
-        role: role.toUpperCase() === 'CLINICIAN' ? 'CLINICIAN' : 'PATIENT',
-        ...(role.toUpperCase() === 'PATIENT' ? {
-          patient: {
-            create: {
-              age: parseInt(age || 65),
-              gender: gender || 'Unspecified',
-              baselineMMSE: parseFloat(baselineMMSE || 30.0),
-              medicalHistory: medicalHistory || ''
-            }
+        name: normalizedName,
+        role: 'PATIENT',
+        patient: {
+          create: {
+            age: Number.parseInt(age ?? 65, 10),
+            gender: gender || 'Unspecified',
+            baselineMMSE: Number.parseFloat(baselineMMSE ?? 30.0),
+            medicalHistory: medicalHistory || ''
           }
-        } : {})
+        }
       },
       include: {
         patient: true
@@ -42,7 +66,7 @@ const register = async (req, res) => {
 
     const token = jwt.sign(
       { userId: user.id, role: user.role },
-      process.env.JWT_SECRET || 'neuroearly_super_secret_jwt_key_2026',
+      process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
@@ -64,13 +88,17 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
+    const normalizedEmail = normalizeEmail(req.body.email);
+    const passwordValue = typeof req.body.password === 'string' ? req.body.password.trim() : '';
+    if (!normalizedEmail || !passwordValue) {
       return res.status(400).json({ error: 'Email and password are required' });
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({ error: INVALID_EMAIL_MESSAGE });
     }
 
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
       include: { patient: true }
     });
 
@@ -78,14 +106,14 @@ const login = async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    const isMatch = await bcrypt.compare(passwordValue, user.passwordHash);
     if (!isMatch) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
     const token = jwt.sign(
       { userId: user.id, role: user.role },
-      process.env.JWT_SECRET || 'neuroearly_super_secret_jwt_key_2026',
+      process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 

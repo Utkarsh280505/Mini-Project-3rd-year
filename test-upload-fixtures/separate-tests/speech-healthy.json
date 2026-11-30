@@ -1,0 +1,10 @@
+{
+  "preset": "healthy",
+  "synthetic": true,
+  "modality": "speech",
+  "jitter": 0.4,
+  "shimmer": 0.3,
+  "pause_ratio": 0.15,
+  "pitch_var": 0.5,
+  "speech_rate": 3.5
+}

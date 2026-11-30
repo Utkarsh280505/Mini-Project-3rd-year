@@ -112,7 +112,12 @@ export default function DoctorReviewModal({ session, onClose, onSubmitReview }) 
               onClick={() => {
                 const reportWindow = window.open('', '_blank');
                 const pName = session?.patient?.user?.name || 'Patient';
-                const rScore = session?.riskReport?.fusedRiskScore ? (session.riskReport.fusedRiskScore * 100).toFixed(1) : 'N/A';
+                const isAdniReport = session?.riskReport?.modelVersion?.startsWith('adni-mci-conversion');
+                const rScore = Number.isFinite(session?.riskReport?.fusedRiskScore)
+                  ? isAdniReport
+                    ? session.riskReport.fusedRiskScore.toFixed(3)
+                    : `${(session.riskReport.fusedRiskScore * 100).toFixed(1)}%`
+                  : 'N/A';
                 reportWindow.document.write(`
                   <html>
                     <head>
@@ -121,18 +126,18 @@ export default function DoctorReviewModal({ session, onClose, onSubmitReview }) 
                         body { font-family: Arial, sans-serif; padding: 40px; color: #1e293b; }
                         h1 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 10px; }
                         .box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-                        .score { font-size: 24px; font-weight: bold; color: ${session?.riskReport?.fusedRiskScore > 0.6 ? '#dc2626' : '#16a34a'}; }
+                        .score { font-size: 24px; font-weight: bold; color: ${isAdniReport ? '#0369a1' : session?.riskReport?.fusedRiskScore > 0.6 ? '#dc2626' : '#16a34a'}; }
                         .signature { margin-top: 50px; border-top: 1px solid #94a3b8; width: 300px; padding-top: 8px; }
                       </style>
                     </head>
                     <body>
-                      <h1>NEUROEARLY AI — CLINICAL DIAGNOSTIC REPORT</h1>
+                      <h1>NEUROEARLY AI — ${isAdniReport ? 'EXPERIMENTAL RESEARCH SCORE' : 'CLINICAL DIAGNOSTIC REPORT'}</h1>
                       <div class="box">
                         <p><strong>Patient Name:</strong> ${pName}</p>
                         <p><strong>Session ID:</strong> ${session?.id || 'N/A'}</p>
                         <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-                        <p><strong>Fused Neurological Risk Score:</strong> <span class="score">${rScore}%</span></p>
-                        <p><strong>Clinical Risk Band:</strong> ${riskBand}</p>
+                        <p><strong>${isAdniReport ? 'ADNI model score (0–1, uncalibrated)' : 'Fused Neurological Risk Score:'}</strong> <span class="score">${rScore}</span></p>
+                        <p><strong>${isAdniReport ? 'Model note' : 'Clinical Risk Band'}:</strong> ${isAdniReport ? 'Experimental MCI-to-AD research estimate only; not a diagnosis or calibrated probability.' : riskBand}</p>
                       </div>
                       <div class="box">
                         <h3>Clinician Impression & Notes</h3>

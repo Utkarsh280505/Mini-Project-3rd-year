@@ -1,24 +1,25 @@
-# NeuroEarly AI
+﻿# NeuroEarly AI
 
-NeuroEarly AI is a multimodal early neurological risk screening platform designed to combine patient data from several sources into a single explainable risk score. The system is organized into three main layers:
+NeuroEarly AI is a research prototype for estimating 24-month progression from baseline mild cognitive impairment (MCI) to an Alzheimer’s disease (AD) dementia diagnosis using an ADNI-trained clinical model.
 
-- Frontend web application for patient and clinician interaction
-- Backend API and database for authentication, patient data, sessions, and reports
-- ML engine for biomedical signal analysis, imaging risk scoring, and fusion logic
+The project is designed to support early screening use cases with a modular architecture, including:
 
-This repository is intended as a prototype and proof-of-concept for a healthcare AI workflow focused on early screening and decision support.
+- frontend patient and clinician experience
+- backend API and data layer
+- ADNI-based MCI-to-AD model inference
+- separate non-scoring patient demonstration activities
 
-## Project overview
+## Project goals
 
-The project is designed around a real-world clinical workflow:
+This repository demonstrates an end-to-end concept for:
 
-1. A patient completes or uploads assessment inputs
-2. The backend stores session data and routes it to the ML services
-3. The ML engine analyzes modalities such as imaging, speech, motor, and cognitive data
-4. A fused risk score is generated with confidence information and clinical context
-5. Clinicians can review results through a dashboard or backend reporting layer
+1. collecting patient and assessment data
+2. storing session state in a backend data store
+3. running an ADNI-trained model on clinician-entered baseline measures
+4. returning an uncalibrated research score to a clinician-facing UI
+5. providing a foundation for further ADNI research and independent validation
 
-## High-level architecture
+## Architecture overview
 
 ```text
 Frontend (React + Vite)
@@ -29,337 +30,247 @@ Backend (Node.js + Express + Prisma)
         +------------------------------+
         |                              |
         v                              v
-ML Engine (Python + Flask)      SQLite Database
-- imaging model                  - users
-- biomarker models               - patient profiles
-- fusion engine                  - assessment sessions
-- score reporting                - reports
+ADNI model service (Python + Flask)   SQLite database
+- MCI-to-AD research score             - users
+- no synthetic inference fallback      - patient records
+                                       - assessments / reports
 ```
 
-## Repository structure
+## Repository layout
 
 ```text
 NeuroEarly AI/
-├── backend/                  # Express API, Prisma schema, auth, patient flows
-│   ├── prisma/
-│   ├── src/
+├── backend/                  # API service and data access layer
+│   ├── prisma/               # Prisma schema and local SQLite database
+│   ├── src/                  # Express app, routes, controllers, and services
+│   ├── test/
+│   ├── .env.example
+│   ├── Dockerfile
 │   ├── package.json
-│   └── .env.example (if added later)
-├── frontend/                 # Vite + React UI
-│   ├── src/
+│   └── package-lock.json
+├── frontend/                 # React + Vite user interface
 │   ├── public/
+│   ├── src/                  # Pages, components, and API clients
+│   ├── .env.example
+│   ├── Dockerfile
 │   ├── package.json
-│   └── vite.config.js
-├── ml-engine/                # Python ML service and model artifacts
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── tailwind.config.js
+├── ml-engine/                # ADNI MCI-to-AD research scoring service
+│   ├── models/               # Trained model artifacts
 │   ├── api.py
-│   ├── biomarker_model.py
-│   ├── data_synth.py
-│   ├── demo.py
-│   ├── fusion_engine.py
-│   ├── imaging_model.py
-│   ├── models/
 │   ├── requirements.txt
 │   ├── train.py
-│   └── README.md
-├── docs/                     # presentation and project documentation
-│   └── NeuroEarly-AI_Presentation_Script.md
-├── README.md                 # project-level overview (this file)
+│   ├── README.md
+│   └── demo_heatmap.png
+├── docs/                     # presentation and design assets
+│   ├── NeuroEarly_AI_Project_Synopsis.docx
+│   ├── neuroearly_system_architecture.png
+│   └── neuroearly_use_case_diagram.png
+├── docker-compose.yml        # local orchestration for all services
+├── README.md                 # project overview and setup docs
+├── package-lock.json
 └── .gitignore
 ```
 
-## Main technology stack
+## Tech stack
 
 ### Frontend
-- React
+- React 19
 - Vite
 - Framer Motion
 - Recharts
 - Three.js
-- Lucide icons
+- Tailwind CSS
 
 ### Backend
 - Node.js
 - Express.js
 - Prisma ORM
 - SQLite (development database)
-- JWT-based auth flow
-- CORS and JSON parsing middleware
+- JWT auth
+- CORS and security middleware
 
 ### ML engine
-- Python
+- Python 3.10+
 - Flask
-- NumPy
 - scikit-learn
+- NumPy
 - joblib
 - Matplotlib
 
-## Features implemented
+## Core functionality
 
 ### Frontend
-- landing page / hero experience
-- authentication UI flow
-- clinician-facing dashboard structure
-- patient and assessment flow layout
-- explainability and analytics card concepts
+- landing page / product hero
+- authentication flow UI
+- clinician dashboard concept
+- patient assessment flow interface
+- explainability and analytics cards
 
 ### Backend
 - authentication routes
 - patient profile management
-- session creation and assessment storage
-- report generation endpoints
-- Prisma-powered data model for users, risk reports, and sessions
+- session handling and report storage
+- Prisma-based schema and service layer
+- integration with the ML service
 
 ### ML engine
-- imaging risk model using handcrafted region-based features
-- speech, motor, and cognitive risk classifiers
-- logistic fusion layer for final risk estimation
-- confidence interval and risk-band mapping
-- explainability through saliency heatmaps and top feature importance
-- REST API for integration with the backend
+- research score for ADNI MCI-to-AD progression within 24 months
+- baseline cognitive measures with explicit missing-value handling
+- no synthetic inference fallback, diagnostic threshold, or clinical category
 
 ## How the system works
 
-### 1. Authentication and patient flow
-The backend uses JWT-based auth and Prisma models to manage users and patient profiles. This layer acts as the application core for clinical workflows.
+1. A clinician confirms documented baseline MCI and enters authorized cognitive assessment scores.
+2. The backend validates the session, clinician access, and supported score ranges.
+3. The ML service applies the local ADNI-trained model and returns an uncalibrated score.
+4. The backend stores the model version, input provenance, and research score.
+5. The clinician dashboard labels the output as experimental and non-diagnostic.
 
-### 2. Assessment session handling
-Each session can collect one or more modalities, including:
-- imaging
-- speech
-- motor
-- cognitive
+## Prerequisites
 
-These are saved as structured modality data with feature vectors and optional risk values.
-
-### 3. ML inference
-The Python service loads trained models and receives input from the backend. It converts raw modality payloads into risk scores and returns fused output.
-
-### 4. Explainable risk output
-The final output includes:
-- fused risk score
-- confidence score
-- confidence interval
-- modality breakdown
-- clinical risk band
-- top contributing features
-- saliency heatmap (for imaging)
-
-## Quick start
-
-### Prerequisites
-- Node.js 18+ recommended
+- Node.js 20.19+ (or 22.12+)
 - npm
 - Python 3.10+
 - pip
+- Docker and Docker Compose (optional, for full local orchestration)
 - Git
 
-### 1. Install backend dependencies
+## Quick start
+
+### Option 1: local development without Docker
+
+Run each service in a separate terminal.
+
+#### 1) Backend
 
 ```bash
 cd backend
+cp .env.example .env
 npm install
-```
-
-Set up your environment variables, for example:
-
-```env
-DATABASE_URL="file:./dev.db"
-PORT=5000
-JWT_SECRET="your_secret_key"
-```
-
-Initialize Prisma if needed:
-
-```bash
-npx prisma db push
-npx prisma generate
-```
-
-Start the backend:
-
-```bash
+npm run db:push
+npm run db:generate
 npm run dev
 ```
 
-The backend will run on:
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp .env.example .env`.
+
+Backend default URL:
 
 ```text
 http://localhost:5000
 ```
 
-### 2. Install frontend dependencies
+#### 2) Frontend
 
 ```bash
 cd frontend
 npm install
-```
-
-Start the frontend:
-
-```bash
 npm run dev
 ```
 
-The frontend usually runs on:
+The frontend uses `VITE_API_URL` from [frontend/.env.example](frontend/.env.example), which defaults to `http://localhost:5000/api`.
+
+Frontend default URL:
 
 ```text
 http://localhost:5173
 ```
 
-### 3. Install ML dependencies
+#### 3) ML engine
 
 ```bash
 cd ml-engine
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS/Linux
+# source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Train the models:
-
-```bash
-python train.py
-```
-
-Run the demo:
-
-```bash
-python demo.py
-```
-
-Start the ML API:
-
-```bash
 python api.py
 ```
 
-The ML service runs on:
+The ML API uses only the local ADNI MCI-to-AD model artifact. If that artifact is missing, scoring is unavailable; the service does not fall back to synthetic data. See [ml-engine/README.md](ml-engine/README.md) for training instructions.
+
+ML API default URL:
 
 ```text
 http://localhost:5001
 ```
 
-## API flow
+### Option 2: full stack with Docker Compose
 
-The backend communicates with the ML engine through HTTP endpoints. The ML API exposes core endpoints such as:
+First create the backend environment file. In Docker Compose, the backend must reach the ML service by its service name, not `localhost`:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+On macOS/Linux, use `cp backend/.env.example backend/.env`.
+
+Set `ML_ENGINE_URL` in `backend/.env` to `http://ml-engine:5001`, then run from the repository root:
+
+```bash
+docker compose up --build
+```
+
+This starts the backend, frontend, and ML engine using [docker-compose.yml](docker-compose.yml). The frontend is available at `http://localhost:5173`, the backend at `http://localhost:5000`, and the ML API at `http://localhost:5001`.
+
+## Environment variables
+
+The backend uses a local `.env` file based on the template in [backend/.env.example](backend/.env.example):
+
+```env
+PORT=5000
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="replace-with-a-long-random-secret"
+ML_ENGINE_URL="http://localhost:5001"
+NODE_ENV="development"
+```
+
+For local development, the ML engine URL uses `localhost`. When running the backend in Docker Compose, use `http://ml-engine:5001` instead. Keep real secrets out of source control and use a unique `JWT_SECRET` outside local development.
+
+## API and ML flow
+
+The backend exposes API documentation at `http://localhost:5000/api/docs` and a health check at `http://localhost:5000/health`. It communicates with the ML service over HTTP. The active ML endpoints include:
 
 - `GET /health`
-- `POST /biomarker/analyze`
-- `POST /imaging/analyze`
-- `POST /imaging/heatmap`
-- `POST /fusion/analyze`
-- `POST /assess/full`
+- `POST /adni/assess` (through backend route `POST /api/assessments/adni-conversion`)
 
-These endpoints are designed to support a complete assessment workflow from raw modality data to a fused clinical report.
+The ADNI model estimates a research score for progression from documented baseline MCI to an AD dementia diagnosis within 730 days. In the clinician dashboard, authorized clinicians can enter baseline scores from an authorized source. At least one baseline cognitive score is required; unavailable inputs can be omitted. This score is uncalibrated, no classification threshold or clinical category is applied, and it is not a diagnosis.
 
-## Current project status
+The general patient-flow assessment is still a non-scoring demonstration; its activities are not model inputs. The ADNI assessment is a separate clinician-only flow and does not use generated demo values. The patient speech flow supports an explicit-consent microphone recording of up to 30 seconds. `POST /api/assessments/speech-capture` requires an authenticated patient and their own session. The recording is processed in backend memory for the request, then discarded; only its format, size, duration, and consent timestamp are saved. It is marked `collected`, not `measured`, and is not analyzed or scored.
 
-This repository is a working prototype with:
+The patient flow also allows an optional single-file DICOM (`.dcm`) or NIfTI (`.nii`, `.nii.gz`) research upload up to 64 MB through `POST /api/assessments/mri-capture`. Explicit consent and an authenticated patient's own session are required. The raw scan is held temporarily in backend memory and is not written to disk or the database; only the file type, size, and consent timestamp are recorded. MRI files are not parsed for clinical findings, analyzed, or scored. Multi-file DICOM series are not supported. Use de-identified research files only; this prototype is not approved for real patient information.
 
-- a functioning frontend shell
-- backend service structure and Prisma models
-- working ML training and inference pipeline
-- demonstration-level risk scoring and explainability
+If the ADNI artifact is unavailable, the ML service reports `model_unavailable` and returns HTTP 503 for scoring. There is no synthetic-model fallback in the active API. The old synthetic model modules and artifacts are not used by the app's inference service.
 
-However, it is not yet a fully production-ready clinical system. The current ML pipeline uses synthetic data and research-oriented modeling logic rather than validated real-world clinical datasets.
+Clinicians can enter motor/gait values, scores from an authorized cognitive assessment, or numeric findings transcribed from an imaging report in the clinician dashboard. `POST /api/assessments/clinical-measurements` is restricted to clinician accounts and stores the named source, values, and collection provenance separately from model inputs. These records are not analyzed and do not generate a risk score. The prototype does not interpret MRI scans or imaging report findings.
 
-## Strengths of the project
+The authorization prototype now models organizations, organization memberships, patient affiliations, and explicit clinician-to-patient assignments. Patient access is restricted to the patient's own profile; clinician access requires an active assignment and active membership/affiliation in the same organization. Administrators are not granted chart access, and public registration is patient-only. Organization, staff membership, and assignment provisioning workflows are not implemented; because staff MFA is also absent, do not use this prototype's authorization model with real patient information.
 
-- Clear modular architecture across frontend, backend, and ML layers
-- Good separation of responsibilities
-- Explainability included in the ML layer
-- Risk fusion across multiple modalities is a strong concept
-- The codebase is easy to extend with real data and better models
+These collection flows are development prototypes, not production patient-data services. Do not enter real patient information in this deployment. Production use requires independently verified access controls and provisioning, staff MFA, secure transport and storage, tamper-evident audit logging, privacy and retention policies, consent workflows, clinical validation, and regulatory review. Do not send real patient recordings over an untrusted or non-HTTPS connection.
 
-## Suggestions to improve the project
+## Project status
 
-### 1. Replace synthetic data with real labeled clinical datasets
-The biggest improvement would be to move away from generated data and use real, anonymized clinical datasets with proper IRB and data privacy review. This will improve model reliability and make the system more credible.
+This is a working prototype and research-oriented proof of concept. It includes a frontend shell, backend service structure, Prisma models, and a local ADNI model inference path.
 
-### 2. Add proper end-to-end testing
-The project would benefit from:
-- backend API tests
-- frontend component tests
-- ML smoke tests
-- model performance validation on real holdout data
+Important note: the ADNI model has only internal cross-validation on a modest cohort. Its output is uncalibrated and not clinically validated; it is not suitable for clinical diagnosis or patient-care decisions.
 
-### 3. Improve environment management
-Create a single `docker-compose.yml` file to run:
-- backend
-- frontend
-- ML API
-- database
+## Current strengths
 
-This makes setup easier and reduces "works on my machine" problems.
+- modular separation between app layers
+- research-only ADNI MCI-to-AD assessment path
+- explicit separation between non-scoring demo activities and clinician-entered model inputs
+- clear project structure for future extension
+- suitable as a prototype or internal demo platform
 
-### 4. Build a more realistic clinician dashboard
-Right now the frontend looks like a prototype shell. A stronger dashboard would include:
-- patient history timeline
-- assessment summary cards
-- modality-specific explanations
-- physician review actions
-- longitudinal trend charts
+## License and usage note
 
-### 5. Add OpenAPI / Swagger documentation
-Document the backend API clearly so both frontend and ML teams know the exact request and response contracts.
-
-### 6. Improve security and deployment readiness
-Add:
-- environment validation
-- rate limiting
-- secure password handling
-- audit logging
-- role-based access control checks
-- HTTPS and deployment config
-
-### 7. Upgrade the ML architecture
-The current ML engine is a solid prototype, but it can be improved by:
-- using real imaging CNN or vision models
-- experimenting with tabular models and boosting techniques
-- adding calibration and uncertainty estimation
-- testing across different patient cohorts
-- benchmarking against single-modality candidates
-
-### 8. Add real evaluation metrics
-The project should track:
-- accuracy
-- precision
-- recall
-- F1-score
-- ROC-AUC
-- calibration curves
-- per-modality contribution analysis
-
-### 9. Better project onboarding
-Add:
-- `.env.example` files for backend and frontend
-- a root setup script
-- clearer README instructions for each service
-- troubleshooting notes for common errors
-
-### 10. Align idea with product goals
-It would help to define the exact target user and use case:
-- patient self-screening
-- clinician decision support
-- remote monitoring
-- hospital triage assistance
-
-This clarity will improve design decisions and model outcomes.
-
-## Recommended next steps
-
-1. Make the repo runnable with a single local setup command
-2. Add a Docker Compose environment for all services
-3. Connect the frontend and backend to real API contracts
-4. Replace synthetic data with real anonymized data pipelines
-5. Validate the ML models on realistic clinical benchmarks
-6. Turn the prototype into a clinician-focused product experience
+This repository is intended for demonstration, education, and research prototype purposes. It should not be treated as a validated clinical tool without additional review and regulatory safeguards.
 
 ## Conclusion
 
-NeuroEarly AI has a strong foundation: a modular architecture, a meaningful healthcare problem, explainable ML logic, and a clear path from prototype to product. The most important next step is to move from research-stage synthetic demonstration to a data-backed, validated clinical decision-support system.
-
-If you want, I can also create:
-
-- a root-level setup guide for all three services
-- a Docker Compose setup for local running
-- a more polished product-style README for presentations
-- or an architecture diagram file for the project
+NeuroEarly AI demonstrates an ADNI-based MCI-to-AD research workflow across frontend, backend, and ML layers. Its score is experimental and uncalibrated; it is not a diagnosis or a production clinical tool.

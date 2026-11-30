@@ -1,12 +1,12 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Brain, Stethoscope, UserCheck, LogOut, Activity, Radio, Home } from 'lucide-react';
+import { Brain, Stethoscope, UserCheck, LogOut, Activity, Radio, Home, PanelLeft } from 'lucide-react';
 
-export default function Navbar({ activeTab, setActiveTab }) {
+export default function Navbar({ activeTab, setActiveTab, toggleSidebar }) {
   const { user, logout } = useAuth();
 
   return (
-    <header style={{
+    <header className="app-navbar" style={{
       background: 'rgba(3, 7, 18, 0.85)',
       backdropFilter: 'blur(20px)',
       WebkitBackdropFilter: 'blur(20px)',
@@ -20,11 +20,32 @@ export default function Navbar({ activeTab, setActiveTab }) {
       justifyContent: 'space-between',
       boxShadow: '0 4px 30px rgba(0, 0, 0, 0.5)'
     }}>
-      {/* Brand Logo */}
-      <div
-        onClick={() => setActiveTab('home')}
-        style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }}
-      >
+      {/* Brand Logo & Sidebar Toggle */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        {toggleSidebar && (
+          <button
+            onClick={toggleSidebar}
+            title="Toggle Sidebar Navigation"
+            style={{
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              borderRadius: '10px',
+              padding: '8px',
+              color: '#38bdf8',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <PanelLeft size={18} />
+          </button>
+        )}
+
+        <div
+          onClick={() => setActiveTab('home')}
+          style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }}
+        >
         <div style={{
           width: '44px',
           height: '44px',
@@ -45,14 +66,15 @@ export default function Navbar({ activeTab, setActiveTab }) {
           </h1>
           <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981', display: 'inline-block' }}></span>
-            <span>Altoida-Inspired NeuroMarker Platform</span>
+            <span>NeuroMarker Platform</span>
           </div>
         </div>
       </div>
+      </div>
 
       {/* Navigation Pills */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-        <div style={{
+      <div className="navbar-controls" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+        <div className="navbar-navigation" style={{
           display: 'flex',
           background: 'rgba(15, 23, 42, 0.75)',
           padding: '5px',

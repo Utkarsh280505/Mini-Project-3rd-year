@@ -1,8 +1,18 @@
 const prisma = require('../config/db');
+const { canAccessPatient } = require('../middleware/patientAccess');
 
 const getReportBySessionId = async (req, res) => {
   try {
     const { sessionId } = req.params;
+    const session = await prisma.assessmentSession.findUnique({
+      where: { id: sessionId },
+      select: { patientId: true }
+    });
+
+    if (!session || !(await canAccessPatient(req.user, session.patientId))) {
+      return res.status(404).json({ error: 'Risk report not found for this session' });
+    }
+
     const report = await prisma.riskReport.findUnique({
       where: { sessionId },
       include: {
@@ -14,7 +24,6 @@ const getReportBySessionId = async (req, res) => {
         }
       }
     });
-
     if (!report) {
       return res.status(404).json({ error: 'Risk report not found for this session' });
     }
@@ -33,6 +42,9 @@ const getReportBySessionId = async (req, res) => {
 const getLongitudinalReportsByPatient = async (req, res) => {
   try {
     const { patientId } = req.params;
+    if (!(await canAccessPatient(req.user, patientId))) {
+      return res.status(404).json({ error: 'Patient reports not found' });
+    }
 
     const sessions = await prisma.assessmentSession.findMany({
       where: {

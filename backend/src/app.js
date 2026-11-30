@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
@@ -7,18 +9,25 @@ const patientRoutes = require('./routes/patientRoutes');
 const sessionRoutes = require('./routes/sessionRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const patientSupportRoutes = require('./routes/patientSupportRoutes');
 const MLEngineService = require('./services/mlEngineService');
 
 const app = express();
 
-// Security Headers & CORS Middleware
+// Security Headers & Rate Limiting
+app.use(helmet({
+  contentSecurityPolicy: false, // Disabled for inline swagger / dev compatibility
+}));
 app.use(cors());
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  next();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: { error: 'Too many authentication attempts. Please try again later.' }
 });
+
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
 
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
@@ -69,7 +78,7 @@ app.get('/api/swagger.json', (req, res) => {
     info: {
       title: 'NeuroEarly AI REST API',
       version: '1.0.0',
-      description: 'Multimodal early neurological risk screening backend service API'
+      description: 'ADNI-based MCI-to-AD research scoring and clinical data capture API'
     },
     paths: {
       '/health': { get: { summary: 'System health check & ML engine status' } },
@@ -77,7 +86,8 @@ app.get('/api/swagger.json', (req, res) => {
       '/api/auth/login': { post: { summary: 'Authenticate user & issue JWT token' } },
       '/api/patients': { get: { summary: 'Retrieve patient roster with assessment sessions' } },
       '/api/sessions': { post: { summary: 'Create new assessment session' } },
-      '/api/assessments/full': { post: { summary: 'Execute multi-modal risk fusion engine inference' } }
+      '/api/assessments/mri-capture': { post: { summary: 'Receive an optional research MRI file; metadata only, no analysis' } },
+      '/api/assessments/adni-conversion': { post: { summary: 'Run the ADNI MCI-to-AD experimental research model' } }
     }
   });
 });
@@ -88,6 +98,7 @@ app.use('/api/patients', patientRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/assessments', assessmentRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/patient-support', patientSupportRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
@@ -98,4 +109,3 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
-

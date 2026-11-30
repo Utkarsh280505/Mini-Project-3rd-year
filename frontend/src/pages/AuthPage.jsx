@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Brain, Lock, Mail, User, ShieldCheck, Stethoscope, ArrowRight, Zap } from 'lucide-react';
+import { Brain, Lock, Mail, User, Stethoscope, ArrowRight } from 'lucide-react';
 
-export default function AuthPage() {
+export default function AuthPage({ defaultRole = 'CLINICIAN' }) {
   const { login, register } = useAuth();
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -12,7 +12,7 @@ export default function AuthPage() {
     name: '',
     email: '',
     password: '',
-    role: 'CLINICIAN',
+    role: defaultRole,
     age: '45',
     gender: 'MALE',
     medicalHistory: 'Baseline assessment'
@@ -30,11 +30,11 @@ export default function AuthPage() {
           email: formData.email,
           password: formData.password,
           role: formData.role,
-          patientDetails: formData.role === 'PATIENT' ? {
+          ...(formData.role === 'PATIENT' ? {
             age: parseInt(formData.age),
             gender: formData.gender,
             medicalHistory: formData.medicalHistory
-          } : undefined
+          } : {})
         });
       } else {
         await login(formData.email, formData.password);
@@ -92,7 +92,7 @@ export default function AuthPage() {
             {isRegister ? 'CREATE NEURAL ACCOUNT' : 'SYSTEM BIOMETRIC LOGIN'}
           </h2>
           <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '4px' }}>
-            {isRegister ? 'Register your profile to access 3D AI screening' : 'Enter credentials to access Clinician & Patient workspaces'}
+            {isRegister ? 'Create a patient account. Clinician and staff accounts require authorized provisioning.' : 'Enter credentials to access your authorized workspace'}
           </p>
         </div>
 
@@ -113,28 +113,36 @@ export default function AuthPage() {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {isRegister && (
-            <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#94a3b8', marginBottom: '6px' }}>FULL NAME</label>
-              <div style={{ position: 'relative' }}>
-                <User size={18} color="#64748b" style={{ position: 'absolute', left: '12px', top: '12px' }} />
-                <input
-                  type="text"
-                  required
-                  placeholder="Dr. Sarah Connor"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  style={{
-                    width: '100%',
-                    background: 'rgba(3, 7, 18, 0.6)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: '#fff',
-                    padding: '10px 12px 10px 40px',
-                    borderRadius: '10px',
-                    fontSize: '0.9rem'
-                  }}
-                />
+            <>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#94a3b8', marginBottom: '6px' }}>FULL NAME</label>
+                <div style={{ position: 'relative' }}>
+                  <User size={18} color="#64748b" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Your full name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    style={{
+                      width: '100%',
+                      background: 'rgba(3, 7, 18, 0.6)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      color: '#fff',
+                      padding: '10px 12px 10px 40px',
+                      borderRadius: '10px',
+                      fontSize: '0.9rem'
+                    }}
+                  />
+                </div>
               </div>
-            </div>
+
+              <div>
+                <p role="note" style={{ color: '#cbd5e1', fontSize: '0.8rem' }}>
+                  Patient registration only. Staff access is provisioned separately and requires an active organization assignment.
+                </p>
+              </div>
+            </>
           )}
 
           <div>
@@ -144,7 +152,9 @@ export default function AuthPage() {
               <input
                 type="email"
                 required
-                placeholder="doctor@neuroearly.ai"
+                pattern="[^\s@]+@[A-Za-z0-9][A-Za-z0-9-]+(?:\.[A-Za-z0-9][A-Za-z0-9-]*)*\.[A-Za-z]{2,}"
+                title="Enter an email with a complete domain, such as name@example.com"
+                placeholder="you@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 style={{
@@ -187,10 +197,21 @@ export default function AuthPage() {
             type="submit"
             disabled={loading}
             className="btn-primary"
-            style={{ width: '100%', marginTop: '8px', padding: '12px' }}
+            style={{
+              width: '100%',
+              marginTop: '10px',
+              padding: '13px 20px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+              fontSize: '0.95rem',
+              fontWeight: 700,
+              borderRadius: '12px'
+            }}
           >
-            {loading ? 'Authenticating System...' : isRegister ? 'Register Account' : 'Authenticate & Enter'}
-            <ArrowRight size={18} />
+            <span>{loading ? (isRegister ? 'Creating Account...' : 'Authenticating System...') : (isRegister ? 'Register Account' : 'Authenticate & Enter')}</span>
+            {!loading && <ArrowRight size={18} style={{ flexShrink: 0 }} />}
           </button>
         </form>
 
@@ -220,7 +241,13 @@ export default function AuthPage() {
 
         <div style={{ textAlign: 'center', marginTop: '20px' }}>
           <button
-            onClick={() => setIsRegister(!isRegister)}
+            onClick={() => {
+              setIsRegister(!isRegister);
+              setFormData((previous) => ({
+                ...previous,
+                role: isRegister ? defaultRole : 'PATIENT'
+              }));
+            }}
             style={{ background: 'none', border: 'none', color: '#06b6d4', fontSize: '0.82rem', cursor: 'pointer', fontWeight: 600 }}
           >
             {isRegister ? 'Already have an account? Login here' : 'Need an account? Register here'}

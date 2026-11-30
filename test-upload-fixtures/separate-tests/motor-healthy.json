@@ -1,0 +1,9 @@
+{
+  "preset": "healthy",
+  "synthetic": true,
+  "modality": "motor",
+  "tap_count_10_seconds": 24,
+  "reaction_time_ms": 280,
+  "gait_speed": 1.2,
+  "stride_var": 0.12
+}

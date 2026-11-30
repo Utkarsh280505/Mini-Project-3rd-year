@@ -1,137 +1,129 @@
-"""
-api.py
-----------------------------------------------------------------------
-NeuroEarly AI - ML microservice.
-
-This is a separate Python service that your Node/Express backend
-calls over HTTP (see synopsis Section 10.1: "Imaging Analysis
-Service", "Assessment & Biomarker service" both sit behind the
-backend, in front of the Fusion & Risk Engine).
-
-Run:  python3 api.py            (starts on http://localhost:5001)
-
-Endpoints:
-  GET  /health
-  POST /biomarker/analyze   { "modality": "speech"|"motor"|"cognitive", "record": {...} }
-  POST /imaging/analyze     { "image": [[...]] }            (2D array, or omit for demo image)
-  POST /imaging/heatmap     { "image": [[...]] }            -> base64 PNG saliency overlay
-  POST /fusion/analyze      { "modality_scores": {"imaging": 0.8, "speech": 0.3, ...} }
-  POST /assess/full         { "imaging": [[...]], "speech": {...}, "motor": {...}, "cognitive": {...} }
-                             -> runs the entire pipeline in one call (what your
-                                Assessment & Capture Service will most likely use)
-----------------------------------------------------------------------
-"""
+"""Flask API for the ADNI-trained MCI-to-AD research model."""
 
 import os
-import base64
-import io
 import time
 
-import numpy as np
-from flask import Flask, request, jsonify
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import joblib
+import pandas as pd
+from flask import Flask, jsonify, request
 
-from imaging_model import ImagingRiskModel
-from biomarker_model import build_biomarker_models
-from fusion_engine import FusionRiskEngine
 
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "models")
+MODEL_PATH = os.environ.get(
+    "ADNI_MODEL_PATH",
+    os.path.join(MODELS_DIR, "adni_mci_conversion_24m.joblib"),
+)
+FEATURE_FIELDS = (
+    "ADAS_TOTAL13",
+    "CDR_CDRSB",
+    "FAQ_FAQTOTAL",
+    "MMSE_MMSCORE",
+    "AGE",
+    "PTEDUCAT",
+    "PTGENDER",
+)
+COGNITIVE_FIELDS = FEATURE_FIELDS[:4]
+NUMERIC_RANGES = {
+    "ADAS_TOTAL13": (0, 85),
+    "CDR_CDRSB": (0, 18),
+    "FAQ_FAQTOTAL": (0, 30),
+    "MMSE_MMSCORE": (0, 30),
+    "AGE": (40, 110),
+    "PTEDUCAT": (0, 40),
+}
+
 app = Flask(__name__)
 
-# ---- load models once at startup ----
-imaging_model = ImagingRiskModel()
-imaging_model.load(os.path.join(MODELS_DIR, "imaging.joblib"))
-
-bio_models = build_biomarker_models()
-for name, model in bio_models.items():
-    model.load(os.path.join(MODELS_DIR, f"{name}.joblib"))
-
-fusion_engine = FusionRiskEngine()
-fusion_engine.load(os.path.join(MODELS_DIR, "fusion.joblib"))
+if os.path.isfile(MODEL_PATH):
+    model_artifact = joblib.load(MODEL_PATH)
+    if not isinstance(model_artifact, dict) or "model" not in model_artifact:
+        raise ValueError(f"Invalid ADNI model artifact: {MODEL_PATH}")
+else:
+    model_artifact = None
+    app.logger.error(
+        "ADNI model artifact not found at %s. Train with `python train_adni.py`; "
+        "scoring will remain unavailable.",
+        MODEL_PATH,
+    )
 
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok", "service": "neuroearly-ml"})
+    return jsonify({
+        "status": "ok" if model_artifact else "model_unavailable",
+        "service": "neuroearly-adni-ml",
+        "model_version": model_artifact["model_version"] if model_artifact else None,
+        "target": model_artifact["target"] if model_artifact else None,
+    })
 
 
-@app.route("/biomarker/analyze", methods=["POST"])
-def biomarker_analyze():
-    payload = request.get_json(force=True)
-    modality = payload.get("modality")
-    record = payload.get("record")
-    if modality not in bio_models:
-        return jsonify({"error": f"unknown modality '{modality}', expected one of {list(bio_models)}"}), 400
-    t0 = time.time()
-    result = bio_models[modality].predict_risk(record)
-    result["latency_ms"] = round((time.time() - t0) * 1000, 1)
-    return jsonify(result)
+@app.route("/adni/assess", methods=["POST"])
+def assess_adni():
+    if model_artifact is None:
+        return jsonify({
+            "error": "ADNI model artifact is unavailable; no screening score was generated"
+        }), 503
 
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Request body must be a JSON object"}), 400
 
-@app.route("/imaging/analyze", methods=["POST"])
-def imaging_analyze():
-    payload = request.get_json(force=True)
-    img = np.array(payload["image"], dtype=np.float32)
-    t0 = time.time()
-    result = imaging_model.predict_risk(img)
-    result["latency_ms"] = round((time.time() - t0) * 1000, 1)
-    return jsonify(result)
+    unknown_fields = set(payload) - set(FEATURE_FIELDS)
+    if unknown_fields:
+        return jsonify({
+            "error": f"Unsupported input fields: {', '.join(sorted(unknown_fields))}"
+        }), 400
 
+    if not any(payload.get(name) is not None for name in COGNITIVE_FIELDS):
+        return jsonify({
+            "error": "At least one baseline cognitive assessment score is required"
+        }), 400
 
-@app.route("/imaging/heatmap", methods=["POST"])
-def imaging_heatmap():
-    payload = request.get_json(force=True)
-    img = np.array(payload["image"], dtype=np.float32)
-    heat = imaging_model.saliency_heatmap(img)
+    features = {}
+    for name in FEATURE_FIELDS:
+        value = payload.get(name)
+        if name == "PTGENDER":
+            if value is not None:
+                if not isinstance(value, str) or value.strip().lower() not in ("female", "male"):
+                    return jsonify({"error": "PTGENDER must be Female or Male"}), 400
+                features[name] = value.strip().capitalize()
+            else:
+                features[name] = float("nan")
+            continue
 
-    # render as base64 PNG overlay for the clinician dashboard
-    fig, ax = plt.subplots(figsize=(3, 3))
-    ax.imshow(img, cmap="gray")
-    ax.imshow(heat, cmap="jet", alpha=0.45, extent=(0, img.shape[1], img.shape[0], 0))
-    ax.axis("off")
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", bbox_inches="tight", pad_inches=0)
-    plt.close(fig)
-    buf.seek(0)
-    encoded = base64.b64encode(buf.read()).decode("utf-8")
+        if value is None:
+            features[name] = float("nan")
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return jsonify({"error": f"{name} must be a finite number or null"}), 400
+        if not pd.notna(value):
+            return jsonify({"error": f"{name} must be a finite number or null"}), 400
+        minimum, maximum = NUMERIC_RANGES[name]
+        if not minimum <= value <= maximum:
+            return jsonify({
+                "error": f"{name} must be between {minimum} and {maximum}"
+            }), 400
+        features[name] = float(value)
 
-    return jsonify({"heatmap_png_base64": encoded, "grid_shape": list(heat.shape)})
-
-
-@app.route("/fusion/analyze", methods=["POST"])
-def fusion_analyze():
-    payload = request.get_json(force=True)
-    scores = payload.get("modality_scores", {})
-    t0 = time.time()
-    result = fusion_engine.fuse(scores)
-    result["latency_ms"] = round((time.time() - t0) * 1000, 1)
-    return jsonify(result)
-
-
-@app.route("/assess/full", methods=["POST"])
-def assess_full():
-    """One-shot endpoint: raw modality inputs in -> fused risk report out.
-    Any modality can be omitted (e.g. no scan uploaded yet)."""
-    payload = request.get_json(force=True)
-    t0 = time.time()
-    scores = {}
-
-    if "imaging" in payload:
-        img = np.array(payload["imaging"], dtype=np.float32)
-        scores["imaging"] = imaging_model.predict_risk(img)["risk_score"]
-
-    for modality in ("speech", "motor", "cognitive"):
-        if modality in payload:
-            scores[modality] = bio_models[modality].predict_risk(payload[modality])["risk_score"]
-
-    if not scores:
-        return jsonify({"error": "no modalities provided"}), 400
-
-    result = fusion_engine.fuse(scores)
-    result["latency_ms"] = round((time.time() - t0) * 1000, 1)
-    return jsonify(result)
+    try:
+        started = time.perf_counter()
+        row = pd.DataFrame([features], columns=FEATURE_FIELDS)
+        score = float(model_artifact["model"].predict_proba(row)[0][1])
+        return jsonify({
+            "model_score": score,
+            "model_version": model_artifact["model_version"],
+            "target": model_artifact["target"],
+            "calibrated": False,
+            "threshold_applied": False,
+            "interpretation": (
+                "Experimental model score only. It is not a calibrated probability, "
+                "clinical risk category, or diagnosis."
+            ),
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+        })
+    except (ValueError, TypeError, KeyError) as error:
+        app.logger.exception("ADNI assessment failed")
+        return jsonify({"error": "ADNI assessment could not be completed"}), 500
 
 
 if __name__ == "__main__":

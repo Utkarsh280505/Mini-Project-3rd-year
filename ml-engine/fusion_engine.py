@@ -23,7 +23,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 import joblib
 
-MODALITIES = ["imaging", "speech", "motor", "cognitive"]
+MODALITIES = ["imaging", "speech", "motor", "cognitive", "ocular"]
 
 
 class FusionRiskEngine:
@@ -42,17 +42,34 @@ class FusionRiskEngine:
     def fuse(self, modality_scores: dict) -> dict:
         """
         modality_scores: dict of {modality_name: risk_score in [0,1]}.
-        Missing modalities are imputed at 0.5 (neutral) and lower the
-        confidence interval, matching the acceptance criterion
-        'GIVEN all available modalities ... a fused risk score with
-        confidence interval is returned.'
+        A complete set uses the trained fusion model. For an incomplete
+        set, only available scores contribute to the mean; missing inputs
+        are not imputed into the risk estimate.
         """
         if not self._fitted:
             raise RuntimeError("Fusion engine not trained.")
+        if not isinstance(modality_scores, dict):
+            raise ValueError("Modality scores must be provided as an object.")
+
+        unknown = set(modality_scores) - set(MODALITIES)
+        if unknown:
+            raise ValueError(f"Unsupported modalities: {', '.join(sorted(unknown))}.")
+
+        for modality, score in modality_scores.items():
+            if not isinstance(score, (int, float, np.number)) or not np.isfinite(score) or not 0 <= score <= 1:
+                raise ValueError(f"Score for {modality} must be a finite number between 0 and 1.")
 
         present = [m for m in MODALITIES if m in modality_scores]
-        x = np.array([[modality_scores.get(mod, 0.5) for mod in MODALITIES]])
-        fused_score = float(self.clf.predict_proba(x)[0][1])
+        if not present:
+            raise ValueError("At least one modality score is required.")
+
+        if len(present) == len(MODALITIES):
+            x = np.array([[modality_scores[mod] for mod in MODALITIES]])
+            fused_score = float(self.clf.predict_proba(x)[0][1])
+            fusion_method = "trained_meta_model"
+        else:
+            fused_score = float(np.mean([modality_scores[mod] for mod in present]))
+            fusion_method = "mean_available_modalities"
 
         # Confidence: higher when more modalities are present AND when
         # they agree with each other (low variance across present scores)
@@ -74,6 +91,7 @@ class FusionRiskEngine:
             ],
             "modalities_used": present,
             "modality_scores": {k: round(v, 3) for k, v in modality_scores.items()},
+            "fusion_method": fusion_method,
             "clinical_scale_mapping": self._map_to_clinical_scales(fused_score),
         }
 

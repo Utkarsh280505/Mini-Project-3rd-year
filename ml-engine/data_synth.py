@@ -30,6 +30,7 @@ IMAGE_SIZE = 64  # keep small: this is a feature-extraction pipeline, not a CNN
 SPEECH_FEATURES = ["jitter", "shimmer", "pause_ratio", "pitch_var", "speech_rate"]
 MOTOR_FEATURES = ["stride_var", "tremor_amp", "reaction_time_ms", "gait_speed"]
 COGNITIVE_FEATURES = ["mmse_score", "moca_score", "recall_score", "attention_score"]
+OCULAR_FEATURES = ["saccade_velocity", "fixation_duration_ms", "gaze_deviation", "blink_rate"]
 
 
 def _make_mri_slice(at_risk: bool) -> np.ndarray:
@@ -87,6 +88,16 @@ def _make_cognitive(at_risk: bool) -> dict:
     }
 
 
+def _make_ocular(at_risk: bool) -> dict:
+    shift = 1.0 if at_risk else 0.0
+    return {
+        "saccade_velocity": float(RNG.normal(350 - 120 * shift, 30)), # deg/sec
+        "fixation_duration_ms": float(RNG.normal(220 + 90 * shift, 25)),
+        "gaze_deviation": float(RNG.normal(0.8 + 1.2 * shift, 0.3)), # deg error
+        "blink_rate": float(RNG.normal(14 + 10 * shift, 3)), # blinks/min
+    }
+
+
 def make_patient(at_risk: bool, patient_id: str) -> dict:
     """Return one synthetic multimodal patient record."""
     return {
@@ -96,6 +107,7 @@ def make_patient(at_risk: bool, patient_id: str) -> dict:
         "speech": _make_speech(at_risk),
         "motor": _make_motor(at_risk),
         "cognitive": _make_cognitive(at_risk),
+        "ocular": _make_ocular(at_risk),
     }
 
 

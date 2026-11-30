@@ -18,7 +18,7 @@ import numpy as np
 from sklearn.ensemble import GradientBoostingClassifier
 import joblib
 
-from data_synth import SPEECH_FEATURES, MOTOR_FEATURES, COGNITIVE_FEATURES
+from data_synth import SPEECH_FEATURES, MOTOR_FEATURES, COGNITIVE_FEATURES, OCULAR_FEATURES
 
 
 def _dict_to_vector(d: dict, feature_order: list) -> np.ndarray:
@@ -27,7 +27,7 @@ def _dict_to_vector(d: dict, feature_order: list) -> np.ndarray:
 
 class BiomarkerRiskModel:
     """Generic per-modality risk model. One instance per modality
-    (speech / motor / cognitive), parameterised by its feature list."""
+    (speech / motor / cognitive / ocular), parameterised by its feature list."""
 
     def __init__(self, modality: str, feature_order: list):
         self.modality = modality
@@ -51,11 +51,7 @@ class BiomarkerRiskModel:
         proba = self.clf.predict_proba(x)[0]
         risk = float(proba[1]) if len(proba) > 1 else float(proba[0])
 
-        # Explainability: rank features by (importance * deviation from
-        # the training population mean stored on the classifier's trees
-        # is not directly available per-sample, so we approximate with
-        # global feature_importances_ paired with each feature's value -
-        # good enough for a prototype-level explanation panel.
+        # Explainability: rank features by importance
         importances = self.clf.feature_importances_
         ranked = sorted(
             zip(self.feature_order, importances, x.flatten()),
@@ -83,6 +79,7 @@ def build_biomarker_models() -> dict:
         "speech": BiomarkerRiskModel("speech", SPEECH_FEATURES),
         "motor": BiomarkerRiskModel("motor", MOTOR_FEATURES),
         "cognitive": BiomarkerRiskModel("cognitive", COGNITIVE_FEATURES),
+        "ocular": BiomarkerRiskModel("ocular", OCULAR_FEATURES),
     }
 
 

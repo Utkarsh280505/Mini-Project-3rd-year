@@ -1,8 +1,11 @@
 const prisma = require('../config/db');
+const { canAccessPatient, getAccessiblePatientProfileIds } = require('../middleware/patientAccess');
 
 const getAllPatients = async (req, res) => {
   try {
+    const patientProfileIds = await getAccessiblePatientProfileIds(req.user.id);
     const patients = await prisma.patientProfile.findMany({
+      where: { id: { in: patientProfileIds } },
       include: {
         user: { select: { id: true, name: true, email: true } },
         sessions: {
@@ -24,6 +27,10 @@ const getAllPatients = async (req, res) => {
 const getPatientById = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!(await canAccessPatient(req.user, id))) {
+      return res.status(404).json({ error: 'Patient not found' });
+    }
+
     const patient = await prisma.patientProfile.findUnique({
       where: { id },
       include: {
@@ -40,11 +47,6 @@ const getPatientById = async (req, res) => {
 
     if (!patient) {
       return res.status(404).json({ error: 'Patient not found' });
-    }
-
-    // Ownership & Role-based Authorization check
-    if (req.user.role !== 'CLINICIAN' && patient.userId !== req.user.id) {
-      return res.status(403).json({ error: 'Forbidden: You cannot access another patient record' });
     }
 
     return res.json(patient);

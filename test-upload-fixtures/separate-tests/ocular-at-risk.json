@@ -1,0 +1,9 @@
+{
+  "preset": "at_risk",
+  "synthetic": true,
+  "modality": "ocular",
+  "saccade_velocity": 230,
+  "fixation_duration_ms": 310,
+  "gaze_deviation": 2.1,
+  "blink_rate": 24
+}

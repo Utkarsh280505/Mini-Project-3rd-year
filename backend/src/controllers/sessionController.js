@@ -1,16 +1,25 @@
 const prisma = require('../config/db');
+const { canAccessPatient } = require('../middleware/patientAccess');
 
 // Valid state machine transitions per synopsis
 const VALID_STATUSES = ['CREATED', 'CAPTURING', 'PROCESSING', 'FUSED', 'UNDER_REVIEW', 'COMPLETED'];
 
 const createSession = async (req, res) => {
   try {
-    let patientId = req.body.patientId;
-
-    // If logged in as patient and patientId not provided, get from profile
-    if (!patientId && req.user.role === 'PATIENT') {
+    let patientId;
+    if (req.user.role === 'PATIENT') {
       const profile = await prisma.patientProfile.findUnique({ where: { userId: req.user.id } });
-      if (profile) patientId = profile.id;
+      if (!profile || (req.body.patientId && req.body.patientId !== profile.id)) {
+        return res.status(404).json({ error: 'Patient profile not found' });
+      }
+      patientId = profile.id;
+    } else if (req.user.role === 'CLINICIAN') {
+      patientId = req.body.patientId;
+      if (!patientId || !(await canAccessPatient(req.user, patientId))) {
+        return res.status(404).json({ error: 'Assigned patient not found' });
+      }
+    } else {
+      return res.status(403).json({ error: 'Forbidden: Patient access is required' });
     }
 
     if (!patientId) {
@@ -39,6 +48,15 @@ const createSession = async (req, res) => {
 const getSessionById = async (req, res) => {
   try {
     const { id } = req.params;
+    const sessionAccess = await prisma.assessmentSession.findUnique({
+      where: { id },
+      select: { patientId: true }
+    });
+
+    if (!sessionAccess || !(await canAccessPatient(req.user, sessionAccess.patientId))) {
+      return res.status(404).json({ error: 'Session not found' });
+    }
+
     const session = await prisma.assessmentSession.findUnique({
       where: { id },
       include: {
@@ -47,14 +65,8 @@ const getSessionById = async (req, res) => {
         riskReport: true
       }
     });
-
     if (!session) {
       return res.status(404).json({ error: 'Session not found' });
-    }
-
-    // Ownership check
-    if (req.user.role !== 'CLINICIAN' && session.patient?.userId !== req.user.id) {
-      return res.status(403).json({ error: 'Forbidden: You do not have permission to view this assessment session' });
     }
 
     return res.json(session);
@@ -68,12 +80,8 @@ const getPatientSessions = async (req, res) => {
   try {
     const { patientId } = req.params;
 
-    // Check authorization for patient
-    if (req.user.role !== 'CLINICIAN') {
-      const profile = await prisma.patientProfile.findUnique({ where: { userId: req.user.id } });
-      if (!profile || profile.id !== patientId) {
-        return res.status(403).json({ error: 'Forbidden: You cannot view another patient sessions' });
-      }
+    if (!(await canAccessPatient(req.user, patientId))) {
+      return res.status(404).json({ error: 'Patient sessions not found' });
     }
 
     const sessions = await prisma.assessmentSession.findMany({
@@ -97,8 +105,20 @@ const updateSessionStatus = async (req, res) => {
     const { id } = req.params;
     const { status, notes } = req.body;
 
+    if (req.user.role !== 'CLINICIAN') {
+      return res.status(403).json({ error: 'Forbidden: Clinician access is required' });
+    }
+
     if (status && !VALID_STATUSES.includes(status.toUpperCase())) {
       return res.status(400).json({ error: `Invalid status. Must be one of: ${VALID_STATUSES.join(', ')}` });
+    }
+
+    const existingSession = await prisma.assessmentSession.findUnique({
+      where: { id },
+      select: { patientId: true }
+    });
+    if (!existingSession || !(await canAccessPatient(req.user, existingSession.patientId))) {
+      return res.status(404).json({ error: 'Session not found' });
     }
 
     const session = await prisma.assessmentSession.update({
@@ -124,6 +144,18 @@ const reviewSession = async (req, res) => {
   try {
     const { id } = req.params;
     const { clinicianNotes, updatedRiskBand } = req.body;
+
+    if (req.user.role !== 'CLINICIAN') {
+      return res.status(403).json({ error: 'Forbidden: Clinician access is required' });
+    }
+
+    const sessionAccess = await prisma.assessmentSession.findUnique({
+      where: { id },
+      select: { patientId: true }
+    });
+    if (!sessionAccess || !(await canAccessPatient(req.user, sessionAccess.patientId))) {
+      return res.status(404).json({ error: 'Session not found' });
+    }
 
     const session = await prisma.assessmentSession.findUnique({
       where: { id },

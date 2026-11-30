@@ -1,0 +1,9 @@
+{
+  "preset": "at_risk",
+  "synthetic": true,
+  "modality": "motor",
+  "tap_count_10_seconds": 12,
+  "reaction_time_ms": 440,
+  "gait_speed": 0.8,
+  "stride_var": 0.32
+}

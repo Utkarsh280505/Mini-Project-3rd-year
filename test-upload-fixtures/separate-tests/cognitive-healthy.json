@@ -1,0 +1,9 @@
+{
+  "preset": "healthy",
+  "synthetic": true,
+  "modality": "cognitive",
+  "mmse_score": 29,
+  "moca_score": 28,
+  "recall_score": 9,
+  "attention_score": 9
+}

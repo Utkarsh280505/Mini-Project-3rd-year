@@ -1,20 +1,56 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
 import AltoidaLanding from './components/AltoidaLanding';
-import PatientFlow from './pages/PatientFlow';
-import ClinicianDashboard from './pages/ClinicianDashboard';
 import AuthPage from './pages/AuthPage';
 import NeuralParticleBackground from './components/NeuralParticleBackground';
-import OrbitDeliveryHero from './components/ui/orbit-delivery-hero';
+import ErrorBoundary from './components/ErrorBoundary';
+import CookieConsent from './components/CookieConsent';
+import NotFound from './pages/NotFound';
+import PatientAssessmentWelcome from './pages/PatientAssessmentWelcome';
+import { useErrorLogger } from './hooks/useErrorLogger';
 import { Brain, Heart, Shield, Activity, Sparkles, Terminal } from 'lucide-react';
 
+// Code-split heavy components & routes
+const PatientFlow = lazy(() => import('./pages/PatientFlow'));
+const ClinicianDashboard = lazy(() => import('./pages/ClinicianDashboard'));
+const OrbitDeliveryHero = lazy(() => import('./components/ui/orbit-delivery-hero'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+
+function LoadingSpinner() {
+  return (
+    <div style={{ padding: '60px 20px', textAlign: 'center', color: '#06b6d4', fontFamily: 'sans-serif' }}>
+      <div style={{
+        width: '40px',
+        height: '40px',
+        borderRadius: '50%',
+        border: '3px solid rgba(6, 182, 212, 0.2)',
+        borderTopColor: '#06b6d4',
+        margin: '0 auto 16px',
+        animation: 'spin 0.8s linear infinite'
+      }} />
+      <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#94a3b8' }}>
+        Loading Neural Component...
+      </div>
+    </div>
+  );
+}
+
 function MainLayout() {
+  useErrorLogger();
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState(() => {
     const token = localStorage.getItem('token');
     return token ? 'home' : 'auth';
   });
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    return !window.matchMedia('(max-width: 768px)').matches;
+  });
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [authForPatientAssessment, setAuthForPatientAssessment] = useState(false);
 
   // Auto-redirect logged-in users from Auth view to appropriate workspace
   React.useEffect(() => {
@@ -62,34 +98,33 @@ function MainLayout() {
   const renderContent = () => {
     switch (activeTab) {
       case 'patient':
-        return user ? (
-          <PatientFlow />
+        return user?.role === 'PATIENT' && user.patient?.id ? (
+          <Suspense fallback={<LoadingSpinner />}>
+            <PatientFlow />
+          </Suspense>
+        ) : !user ? (
+          <PatientAssessmentWelcome onStart={() => {
+            setAuthForPatientAssessment(true);
+            setActiveTab('auth');
+          }} />
         ) : (
-          <div style={{ padding: '40px 20px' }}>
+          <div role="status" style={{ padding: '40px 20px' }}>
             <div className="glass-panel" style={{ maxWidth: '540px', margin: '40px auto', padding: '36px', textAlign: 'center', borderRadius: '20px' }}>
-              <div style={{ width: '50px', height: '50px', borderRadius: '14px', background: 'rgba(6, 182, 212, 0.15)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Brain color="#06b6d4" size={26} />
-              </div>
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', marginBottom: '10px' }}>
-                Authentication Required
+              <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#fff', marginBottom: '10px' }}>
+                Patient account required
               </h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '24px', lineHeight: '1.6' }}>
-                To launch the 4-modality patient screening assessment, please log in or create a patient account.
+              <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.6 }}>
+                Sign in with a patient account that has a patient profile to start an assessment. Clinician accounts cannot submit a patient self-assessment.
               </p>
-              <button
-                onClick={() => setActiveTab('auth')}
-                className="btn-primary"
-                style={{ margin: '0 auto' }}
-              >
-                Sign In to Start Assessment
-              </button>
             </div>
           </div>
         );
 
       case 'clinician':
         return user ? (
-          <ClinicianDashboard />
+          <Suspense fallback={<LoadingSpinner />}>
+            <ClinicianDashboard />
+          </Suspense>
         ) : (
           <div style={{ padding: '40px 20px' }}>
             <div className="glass-panel" style={{ maxWidth: '540px', margin: '40px auto', padding: '36px', textAlign: 'center', borderRadius: '20px' }}>
@@ -114,35 +149,81 @@ function MainLayout() {
         );
 
       case 'auth':
-        return <AuthPage onSuccess={() => setActiveTab(user?.role === 'CLINICIAN' ? 'clinician' : 'patient')} />;
+        return <AuthPage defaultRole={authForPatientAssessment ? 'PATIENT' : 'CLINICIAN'} />;
+
+      case 'privacy':
+        return (
+          <Suspense fallback={<LoadingSpinner />}>
+            <PrivacyPolicy onBack={() => setActiveTab('home')} />
+          </Suspense>
+        );
+
+      case 'terms':
+        return (
+          <Suspense fallback={<LoadingSpinner />}>
+            <TermsOfService onBack={() => setActiveTab('home')} />
+          </Suspense>
+        );
 
       case 'home':
-      default:
         return (
-          <>
-            <AltoidaLanding
-              onStartAssessment={() => setActiveTab(user ? 'patient' : 'auth')}
-              onOpenClinician={() => setActiveTab(user ? 'clinician' : 'auth')}
-            />
-            {/* Embedded Orbit Delivery Hero Section */}
-            <div style={{ maxWidth: '1440px', margin: '0 auto 60px', padding: '0 24px' }}>
-              <OrbitDeliveryHero />
-            </div>
-          </>
+          <AltoidaLanding
+            onStartAssessment={() => {
+              if (user?.role === 'PATIENT') {
+                setActiveTab('patient');
+              } else if (user) {
+                setActiveTab('clinician');
+              } else {
+                setAuthForPatientAssessment(true);
+                setActiveTab('auth');
+              }
+            }}
+            onOpenClinician={() => setActiveTab(user ? 'clinician' : 'auth')}
+          />
         );
+
+      default:
+        return <NotFound onGoHome={() => setActiveTab('home')} />;
     }
   };
 
   return (
-    <div style={{ background: '#030712', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div className="app-shell" style={{ background: '#030712', minHeight: '100vh', display: 'flex', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
       <NeuralParticleBackground />
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
-      
-      <main style={{ flex: 1, position: 'relative', zIndex: 1 }}>
-        {renderContent()}
-      </main>
 
-      {/* FOOTER */}
+      {isSidebarOpen && (
+        <Sidebar
+          className="app-sidebar app-sidebar-open"
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          onNavigate={() => setIsSidebarOpen(false)}
+          isCollapsed={isSidebarCollapsed}
+          setIsCollapsed={setIsSidebarCollapsed}
+        />
+      )}
+      {isSidebarOpen && (
+        <button
+          className="mobile-sidebar-backdrop"
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative', zIndex: 1 }}>
+        <Navbar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+        />
+
+        <main id="main-content" style={{ flex: 1, position: 'relative', zIndex: 1 }}>
+          {renderContent()}
+        </main>
+
+        <CookieConsent />
+
+        {/* FOOTER */}
       <footer style={{
         background: 'rgba(3, 7, 18, 0.95)',
         borderTop: '1px solid rgba(255, 255, 255, 0.08)',
@@ -163,11 +244,12 @@ function MainLayout() {
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '24px', fontSize: '0.82rem', color: '#94a3b8' }}>
-            <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('home')}>Platform Overview</span>
+          <div style={{ display: 'flex', gap: '20px', fontSize: '0.82rem', color: '#94a3b8', flexWrap: 'wrap' }}>
+            <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('home')}>Platform</span>
             <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('patient')}>Patient Screening</span>
             <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('clinician')}>Clinician Dashboard</span>
-            <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('auth')}>Biometric Auth</span>
+            <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('privacy')}>Privacy Policy</span>
+            <span style={{ cursor: 'pointer', color: '#38bdf8' }} onClick={() => setActiveTab('terms')}>Terms of Service</span>
           </div>
 
           <div style={{ fontSize: '0.78rem', color: '#475569', textAlign: 'right' }}>
@@ -177,15 +259,16 @@ function MainLayout() {
         </div>
       </footer>
     </div>
+    </div>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <MainLayout />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <MainLayout />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
-
-

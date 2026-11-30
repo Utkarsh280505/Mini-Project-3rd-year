@@ -8,6 +8,10 @@ async function seed() {
   await prisma.riskReport.deleteMany();
   await prisma.modalityData.deleteMany();
   await prisma.assessmentSession.deleteMany();
+  await prisma.careAssignment.deleteMany();
+  await prisma.organizationPatient.deleteMany();
+  await prisma.organizationMembership.deleteMany();
+  await prisma.organization.deleteMany();
   await prisma.patientProfile.deleteMany();
   await prisma.user.deleteMany();
 
@@ -59,6 +63,38 @@ async function seed() {
       }
     },
     include: { patient: true }
+  });
+
+  await prisma.organization.create({
+    data: {
+      name: 'NeuroEarly Demo Clinic',
+      memberships: {
+        create: {
+          userId: clinician.id,
+          role: 'CLINICIAN'
+        }
+      },
+      patients: {
+        create: [
+          { patientProfileId: patient1User.patient.id },
+          { patientProfileId: patient2User.patient.id }
+        ]
+      },
+      assignments: {
+        create: [
+          {
+            patientProfileId: patient1User.patient.id,
+            clinicianUserId: clinician.id,
+            grantedByUserId: clinician.id
+          },
+          {
+            patientProfileId: patient2User.patient.id,
+            clinicianUserId: clinician.id,
+            grantedByUserId: clinician.id
+          }
+        ]
+      }
+    }
   });
 
   // Create past session for Rajesh (Longitudinal tracking)

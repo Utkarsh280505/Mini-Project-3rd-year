@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+.vscode/
+docs/MDS-UPDRS_Part_III_*.csv
+/alzheimer's adni data/
+/ml-engine/models/adni_mci_conversion_24m.joblib

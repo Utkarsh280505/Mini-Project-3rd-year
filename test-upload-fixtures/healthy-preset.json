@@ -1,0 +1,39 @@
+{
+  "preset": "healthy",
+  "synthetic": true,
+  "note": "Synthetic test fixture only. Not real patient data and not clinically validated.",
+  "cognitive": {
+    "mmse_score": 29,
+    "moca_score": 28,
+    "recall_score": 9,
+    "attention_score": 9
+  },
+  "motor": {
+    "tap_count_10_seconds": 24,
+    "reaction_time_ms": 280,
+    "gait_speed": 1.2,
+    "stride_var": 0.12
+  },
+  "ocular": {
+    "saccade_velocity": 350,
+    "fixation_duration_ms": 220,
+    "gaze_deviation": 0.8,
+    "blink_rate": 14
+  },
+  "speech": {
+    "jitter": 0.4,
+    "shimmer": 0.3,
+    "pause_ratio": 0.15,
+    "pitch_var": 0.5,
+    "speech_rate": 3.5
+  },
+  "adni": {
+    "ADAS_TOTAL13": 15,
+    "CDR_CDRSB": 1,
+    "FAQ_FAQTOTAL": 5,
+    "MMSE_MMSCORE": 28,
+    "AGE": 65,
+    "PTEDUCAT": 16,
+    "PTGENDER": "Female"
+  }
+}

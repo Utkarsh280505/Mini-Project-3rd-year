@@ -1,0 +1,9 @@
+{
+  "preset": "healthy",
+  "synthetic": true,
+  "modality": "ocular",
+  "saccade_velocity": 350,
+  "fixation_duration_ms": 220,
+  "gaze_deviation": 0.8,
+  "blink_rate": 14
+}
