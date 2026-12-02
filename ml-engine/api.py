@@ -1,5 +1,6 @@
 """Flask API for the ADNI-trained MCI-to-AD research model."""
 
+import hmac
 import os
 import time
 
@@ -33,6 +34,19 @@ NUMERIC_RANGES = {
 }
 
 app = Flask(__name__)
+
+
+@app.before_request
+def require_service_token():
+    token = os.environ.get("ML_ENGINE_TOKEN")
+    if not token:
+        return jsonify({"error": "ML_ENGINE_TOKEN is not configured"}), 503
+
+    provided = request.headers.get("Authorization", "").encode("utf-8")
+    expected = f"Bearer {token}".encode("utf-8")
+    if not hmac.compare_digest(provided, expected):
+        return jsonify({"error": "Unauthorized"}), 401
+
 
 if os.path.isfile(MODEL_PATH):
     model_artifact = joblib.load(MODEL_PATH)
