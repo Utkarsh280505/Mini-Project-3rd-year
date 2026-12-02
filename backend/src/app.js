@@ -18,7 +18,10 @@ const app = express();
 app.use(helmet({
   contentSecurityPolicy: false, // Disabled for inline swagger / dev compatibility
 }));
-app.use(cors());
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : true;
+app.use(cors({ origin: allowedOrigins }));
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
