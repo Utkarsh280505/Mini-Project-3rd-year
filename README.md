@@ -218,6 +218,27 @@ docker compose up --build
 
 This starts the backend, frontend, and ML engine using [docker-compose.yml](docker-compose.yml). The frontend is available at `http://localhost:5173`, the backend at `http://localhost:5000`, and the ML API at `http://localhost:5001`.
 
+## Demo deployment (Vercel + Render)
+
+The demo is split across hosting providers:
+
+| Service | Host | Demo URL |
+|---|---|---|
+| Frontend | Vercel | <https://mini-project-3rd-year-iota.vercel.app/> |
+| Backend API | Render | <https://mini-project-3rd-year-backend.onrender.com> |
+| ADNI ML service | Render | <https://neuroearly-adni-ml-cb3482c.onrender.com> |
+
+Configure these production settings in the respective dashboards:
+
+- **Vercel frontend:** set the build-time variable `VITE_API_URL` to `https://mini-project-3rd-year-backend.onrender.com/api`, then redeploy. Vite variables are included in the public frontend bundle; never put tokens or other secrets in `VITE_` variables.
+- **Vercel client-side routes:** if refreshing a nested route returns a 404, configure a rewrite from `/(.*)` to `/index.html`.
+- **Render backend:** set `CORS_ORIGIN` to `https://mini-project-3rd-year-iota.vercel.app` (exact origin, without a trailing slash or `/api`). Set `ML_ENGINE_URL` to the ML service URL above and `ML_ENGINE_TOKEN` to the same secret configured on the ML service.
+- **Render ML service:** keep the trained model in a Render secret file and protect the service with `ML_ENGINE_TOKEN`. Do not commit the model or token to Git.
+
+The backend health endpoint is <https://mini-project-3rd-year-backend.onrender.com/health>. A healthy response reports the backend and ML service statuses. The free-tier demo database uses SQLite on an ephemeral filesystem, so records may be lost after a restart or redeploy. This setup is for demonstration only; do not enter real patient information.
+
+The frontend URL and backend/ML services have been deployed, but deployment alone does not confirm that the frontend is connected to the API. In the last checked frontend build, `VITE_API_URL` had not yet been set to the Render API URL. Verify the production build and an authorized demo request before presenting the workflow as end-to-end live.
+
 ## Environment variables
 
 The backend uses a local `.env` file based on the template in [backend/.env.example](backend/.env.example):
