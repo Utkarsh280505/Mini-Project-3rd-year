@@ -152,8 +152,6 @@ export default function AuthPage({ defaultRole = 'CLINICIAN' }) {
               <input
                 type="email"
                 required
-                pattern="[^\s@]+@[A-Za-z0-9][A-Za-z0-9-]+(?:\.[A-Za-z0-9][A-Za-z0-9-]*)*\.[A-Za-z]{2,}"
-                title="Enter an email with a complete domain, such as name@example.com"
                 placeholder="you@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
