@@ -1,0 +1,95 @@
+# NeuroEarly AI — 10-minute presentation script
+
+*Timing assumes a calm speaking pace. Anything in **[brackets]** is a cue, not something to read aloud.*
+
+## 0:00–1:00 — Opening
+
+“Good morning. Today I’m presenting **NeuroEarly AI**, a research prototype exploring how machine learning might support research into progression from mild cognitive impairment, or MCI, to Alzheimer’s disease dementia.
+
+The focus of this project is specific: estimating whether a person with a documented baseline MCI diagnosis may progress to an Alzheimer’s disease dementia diagnosis within 24 months. This is a research prediction task—not a general neurological screening tool, and not a diagnostic system.
+
+I’ll cover the motivation, the system architecture, the model workflow, the deployment, and the limitations that would need to be addressed before any real-world clinical use.”
+
+## 1:00–2:00 — Problem and motivation
+
+“MCI is a condition in which a person has measurable cognitive difficulties, but the cause and future course can vary. Longitudinal research data can help researchers study which baseline factors may be associated with later progression.
+
+The challenge is that building an AI model is only one part of a useful project. There also needs to be a way to enter or manage information, validate requests, protect access, call the model, and present results responsibly.
+
+That’s why this project combines a web interface, a backend API, a database layer, and a separate machine-learning service. The aim is to demonstrate how those pieces can fit together around a clearly defined research question.”
+
+## 2:00–3:00 — Project scope
+
+“The project uses ADNI data for a retrospective MCI-to-AD progression experiment. The model’s target is an Alzheimer’s disease dementia diagnosis within 730 days of a documented baseline MCI diagnosis.
+
+The current inference workflow uses supported baseline cognitive measures, such as ADAS-Cog 13, CDR Sum of Boxes, FAQ, and MMSE, along with available demographic information. Missing values are handled explicitly by the model workflow.
+
+It is important to distinguish between features displayed in the application and features actually used for prediction. Some patient activities and capture screens are demonstrations or metadata-collection flows. For example, the speech and MRI capture routes do not analyze those recordings or scans to produce this ADNI score.”
+
+## 3:00–4:30 — Architecture
+
+**[Show your architecture diagram or the relevant project slide.]**
+
+“The application has four main parts.
+
+First, the **frontend** is built with React and Vite. It provides the user interface for the project.
+
+Second, the **backend** uses Node.js and Express. It provides the API, validates requests, handles authentication and access checks, manages assessment sessions, and coordinates calls to the model service.
+
+Third, the **database layer** uses Prisma with SQLite for the demonstration setup. It stores application records such as users, sessions, and reports.
+
+Fourth, the **machine-learning service** is written in Python using Flask. It loads the trained model and returns a research score for supported inputs.
+
+The basic flow is: the browser sends a request to the backend; the backend checks access and validates the data; eligible measured baseline inputs are sent to the ML service; and the application can then record and display the result.
+
+Separating these components makes responsibilities clearer. The frontend handles presentation, the backend enforces application rules, and the Python service handles model inference.”
+
+## 4:30–5:45 — Model workflow and evaluation
+
+“The model is trained for one defined outcome: progression from baseline MCI to Alzheimer’s disease dementia within two years. Labels are derived from longitudinal diagnoses, and the training workflow excludes cases where the outcome cannot be determined clearly. The evaluation uses participant-level stratified five-fold cross-validation.
+
+Cross-validation is useful for an initial research experiment, but it is not the same as independent external validation. The current score is also uncalibrated. The application does not apply a clinical decision threshold or assign categories such as low, medium, or high risk.
+
+For those reasons, I’m presenting the model as an experimental research component—not as evidence that the system can diagnose Alzheimer’s disease or guide treatment.
+
+Before quoting any specific performance numbers, I would want the evaluation report’s figures reconciled and independently checked. The responsible conclusion today is that the model needs further validation.”
+
+## 5:45–7:00 — Security and responsible use
+
+“Because this project handles sensitive kinds of information, access control and responsible use matter. The backend includes JWT-based authentication, role checks, validation, and access checks around protected operations. The ML service is protected with bearer-token authentication, so callers need the configured token to use it.
+
+The model artifact and service credentials are kept outside the public source repository and are configured as deployment secrets. The frontend must not contain private credentials, because frontend build variables are visible to users in the delivered application.
+
+This is still a prototype. It is not appropriate for real patient data or clinical use. The demonstration deployment uses a free-tier setup, and its SQLite data may be temporary. The project does not have the full privacy, operational, security, clinical-validation, or regulatory controls needed for a clinical product.”
+
+## 7:00–8:15 — Deployment and demo
+
+“The frontend is deployed on Vercel, while the backend and ML service are deployed separately on Render. In the last deployment check, the backend health endpoint reported that both the backend and ML service were online.
+
+**[Show the deployed frontend. Point out the interface and explain the intended workflow.]**
+
+I’ll use only demonstration information. I won’t enter real patient details. If the live frontend-to-backend connection has been verified, I can demonstrate an authorized workflow. If it has not, I’ll show the interface and explain the request flow rather than presenting a prediction as live.”
+
+**[If you have confirmed the frontend connection, demonstrate a test flow with approved demo data. Otherwise, show the architecture diagram or health endpoint and continue.]**
+
+## 8:15–9:15 — Limitations and future work
+
+“There are several clear next steps.
+
+First, the model needs evaluation on an independent cohort, followed by calibration and subgroup analysis. Second, the input definitions, missing-data strategy, and evaluation protocol should be documented and reviewed carefully. Third, the deployment needs stronger data persistence and operational monitoring if it is to be used beyond a temporary demo.
+
+Any move toward real clinical use would also require appropriate clinical collaboration, privacy and security review, prospective evaluation, and regulatory assessment. Those are substantial requirements, not simple software changes.
+
+The project’s current contribution is narrower: it demonstrates an end-to-end software architecture around a defined research task and makes the limitations explicit.”
+
+## 9:15–10:00 — Closing
+
+“To summarize, NeuroEarly AI connects a React frontend, a Node and Express backend, a Prisma data layer, and a Python model service. The model explores a focused ADNI-based, 24-month progression outcome from baseline MCI.
+
+The system is a research prototype. Its score is uncalibrated, its evaluation is internal, and it is not a diagnosis or a clinical decision tool. The next step is not to make broader claims, but to validate the model independently and strengthen the evidence and safeguards.
+
+Thank you. I’m happy to answer your questions.”
+
+### Before the presentation
+
+In my last integration check, the deployed frontend bundle still contained the local `localhost:5000/api` fallback, even though the backend and ML health check passed. **Verify a complete demo request from the Vercel site before claiming live end-to-end prediction.** If it isn’t connected, use the fallback wording in the demo section and show the interface and architecture honestly.
