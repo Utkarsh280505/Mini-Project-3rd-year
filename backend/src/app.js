@@ -35,6 +35,20 @@ app.use('/api/auth/register', authLimiter);
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'neuroearly-backend',
+    message: 'NeuroEarly AI Backend API is running',
+    endpoints: {
+      health: '/health',
+      docs: '/api/docs',
+      openapi: '/api/swagger.json'
+    }
+  });
+});
+
 // Health check endpoint
 app.get('/health', async (req, res) => {
   const mlHealth = await MLEngineService.checkHealth();
