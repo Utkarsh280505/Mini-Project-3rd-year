@@ -18,10 +18,46 @@ const app = express();
 app.use(helmet({
   contentSecurityPolicy: false, // Disabled for inline swagger / dev compatibility
 }));
-const allowedOrigins = process.env.CORS_ORIGIN
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const buildOriginMatchers = (configuredOrigins) => configuredOrigins.map((entry) => {
+  if (entry.includes('*')) {
+    const pattern = `^${entry.split('*').map(escapeRegExp).join('[^/]+')}$`;
+    return (origin) => new RegExp(pattern, 'i').test(origin);
+  }
+
+  const vercelTeamMatch = entry.match(/^https:\/\/([a-z0-9-]+)-([a-z0-9-]+s-projects\.vercel\.app)$/i);
+  if (vercelTeamMatch) {
+    const teamSuffix = escapeRegExp(vercelTeamMatch[2]);
+    const teamPattern = new RegExp(`^https:\\/\\/[a-z0-9-]+-${teamSuffix}$`, 'i');
+    return (origin) => origin === entry || teamPattern.test(origin);
+  }
+
+  const vercelAppMatch = entry.match(/^https:\/\/([a-z0-9-]+)\.vercel\.app$/i);
+  if (vercelAppMatch) {
+    const projectName = escapeRegExp(vercelAppMatch[1]);
+    const previewPattern = new RegExp(`^https:\\/\\/${projectName}(?:-[a-z0-9-]+)*\\.vercel\\.app$`, 'i');
+    return (origin) => origin === entry || previewPattern.test(origin);
+  }
+
+  return (origin) => origin === entry;
+});
+
+const configuredOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
-  : true;
-app.use(cors({ origin: allowedOrigins }));
+  : null;
+const originMatchers = configuredOrigins ? buildOriginMatchers(configuredOrigins) : null;
+
+app.use(cors({
+  origin: originMatchers
+    ? (origin, callback) => {
+        if (!origin || originMatchers.some((matches) => matches(origin))) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      }
+    : true
+}));
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
