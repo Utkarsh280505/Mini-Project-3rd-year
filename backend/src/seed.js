@@ -188,11 +188,25 @@ async function seed() {
   console.log(' - Patient 2: healthy@neuroearly.ai / password123');
 }
 
-seed()
-  .catch(e => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+async function seedIfEmpty() {
+  const userCount = await prisma.user.count();
+  if (userCount > 0) {
+    return false;
+  }
+
+  await seed();
+  return true;
+}
+
+if (require.main === module) {
+  seed()
+    .catch(e => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
+
+module.exports = { seed, seedIfEmpty };
