@@ -1,7 +1,7 @@
 const previousCorsOrigin = process.env.CORS_ORIGIN;
 process.env.CORS_ORIGIN = [
-  'https://demo.example',
-  'https://mini-project-3rd-year-oldhash-utkarsh280505s-projects.vercel.app',
+  'https://demo.example/',
+  'https://mini-project-3rd-year-oldhash-utkarsh280505s-projects.vercel.app/',
   'https://neuroearly-prod.vercel.app',
   'https://preview-*.custom.example'
 ].join(',');

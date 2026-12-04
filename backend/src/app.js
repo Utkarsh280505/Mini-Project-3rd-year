@@ -13,6 +13,7 @@ const patientSupportRoutes = require('./routes/patientSupportRoutes');
 const MLEngineService = require('./services/mlEngineService');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security Headers & Rate Limiting
 app.use(helmet({
@@ -43,8 +44,13 @@ const buildOriginMatchers = (configuredOrigins) => configuredOrigins.map((entry)
   return (origin) => origin === entry;
 });
 
+const normalizeOriginEntry = (value) => value
+  .trim()
+  .replace(/^['"]|['"]$/g, '')
+  .replace(/\/+$/, '');
+
 const configuredOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+  ? process.env.CORS_ORIGIN.split(',').map(normalizeOriginEntry).filter(Boolean)
   : null;
 const originMatchers = configuredOrigins ? buildOriginMatchers(configuredOrigins) : null;
 
