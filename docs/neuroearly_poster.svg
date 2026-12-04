@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">NeuroEarly AI poster</title>
+  <desc id="d">NeuroEarly AI: explainable multimodal screening for early neurological risk. Five modalities feed a fusion engine that outputs a risk score, confidence band and explainability heatmap.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070d1f"/>
+      <stop offset="1" stop-color="#13244d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.8" cy="0.1" r="0.5">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.1" cy="0.9" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#67e8f9"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#glow1)"/>
+  <rect width="1200" height="800" fill="url(#glow2)"/>
+
+  <!-- Neural network decoration -->
+  <g stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1.5" fill="none">
+    <line x1="800" y1="90" x2="880" y2="150"/>
+    <line x1="880" y1="150" x2="960" y2="80"/>
+    <line x1="880" y1="150" x2="950" y2="215"/>
+    <line x1="960" y1="80" x2="1050" y2="130"/>
+    <line x1="1050" y1="130" x2="950" y2="215"/>
+    <line x1="1050" y1="130" x2="1120" y2="70"/>
+    <line x1="1050" y1="130" x2="1110" y2="205"/>
+    <line x1="950" y1="215" x2="1110" y2="205"/>
+    <line x1="800" y1="90" x2="960" y2="80"/>
+  </g>
+  <g fill="#22d3ee">
+    <circle cx="800" cy="90" r="7"/>
+    <circle cx="880" cy="150" r="10"/>
+    <circle cx="960" cy="80" r="8"/>
+    <circle cx="950" cy="215" r="7"/>
+  </g>
+  <g fill="#a78bfa">
+    <circle cx="1050" cy="130" r="11"/>
+    <circle cx="1120" cy="70" r="6"/>
+    <circle cx="1110" cy="205" r="8"/>
+  </g>
+
+  <!-- Title -->
+  <text x="60" y="125" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="78" font-weight="800" fill="#ffffff">NeuroEarly <tspan fill="url(#accent)">AI</tspan></text>
+  <text x="62" y="170" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#9fb4d9">Explainable multimodal screening for early neurological risk</text>
+
+  <!-- Chips -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+    <rect x="62" y="195" width="150" height="34" rx="17" fill="#22d3ee" fill-opacity="0.15" stroke="#22d3ee" stroke-opacity="0.6"/>
+    <text x="137" y="217" fill="#67e8f9">Research prototype</text>
+    <rect x="224" y="195" width="150" height="34" rx="17" fill="#a78bfa" fill-opacity="0.15" stroke="#a78bfa" stroke-opacity="0.6"/>
+    <text x="299" y="217" fill="#c4b5fd">Synthetic data</text>
+    <rect x="386" y="195" width="170" height="34" rx="17" fill="#f472b6" fill-opacity="0.15" stroke="#f472b6" stroke-opacity="0.6"/>
+    <text x="471" y="217" fill="#f9a8d4">Not for clinical use</text>
+  </g>
+
+  <!-- Section label -->
+  <text x="60" y="285" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#7a8fb8">FIVE SIGNAL MODALITIES</text>
+
+  <!-- Modality cards -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <!-- Imaging -->
+    <rect x="60" y="300" width="200" height="130" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.15"/>
+    <rect x="60" y="300" width="200" height="5" rx="2" fill="#22d3ee"/>
+    <circle cx="160" cy="345" r="20" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee"/>
+    <rect x="150" y="335" width="20" height="20" rx="3" fill="none" stroke="#67e8f9" stroke-width="2"/>
+    <text x="160" y="392" font-size="20" font-weight="700" fill="#ffffff">Imaging</text>
+    <text x="160" y="414" font-size="13" fill="#9fb4d9">Image-like features</text>
+
+    <!-- Speech -->
+    <rect x="280" y="300" width="200" height="130" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.15"/>
+    <rect x="280" y="300" width="200" height="5" rx="2" fill="#a78bfa"/>
+    <circle cx="380" cy="345" r="20" fill="#a78bfa" fill-opacity="0.2" stroke="#a78bfa"/>
+    <path d="M366 345 q4 -14 8 0 t8 0 t8 0 t8 0" fill="none" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="380" y="392" font-size="20" font-weight="700" fill="#ffffff">Speech</text>
+    <text x="380" y="414" font-size="13" fill="#9fb4d9">Voice biomarkers</text>
+
+    <!-- Motor -->
+    <rect x="500" y="300" width="200" height="130" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.15"/>
+    <rect x="500" y="300" width="200" height="5" rx="2" fill="#34d399"/>
+    <circle cx="600" cy="345" r="20" fill="#34d399" fill-opacity="0.2" stroke="#34d399"/>
+    <path d="M588 355 l8 -14 l6 8 l10 -16" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="600" y="392" font-size="20" font-weight="700" fill="#ffffff">Motor</text>
+    <text x="600" y="414" font-size="13" fill="#9fb4d9">Movement and gait</text>
+
+    <!-- Cognitive -->
+    <rect x="720" y="300" width="200" height="130" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.15"/>
+    <rect x="720" y="300" width="200" height="5" rx="2" fill="#fbbf24"/>
+    <circle cx="820" cy="345" r="20" fill="#fbbf24" fill-opacity="0.2" stroke="#fbbf24"/>
+    <circle cx="813" cy="345" r="5" fill="none" stroke="#fcd34d" stroke-width="2"/>
+    <circle cx="827" cy="345" r="5" fill="none" stroke="#fcd34d" stroke-width="2"/>
+    <text x="820" y="392" font-size="20" font-weight="700" fill="#ffffff">Cognitive</text>
+    <text x="820" y="414" font-size="13" fill="#9fb4d9">Assessment scores</text>
+
+    <!-- Ocular -->
+    <rect x="940" y="300" width="200" height="130" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.15"/>
+    <rect x="940" y="300" width="200" height="5" rx="2" fill="#f472b6"/>
+    <circle cx="1040" cy="345" r="20" fill="#f472b6" fill-opacity="0.2" stroke="#f472b6"/>
+    <ellipse cx="1040" cy="345" rx="11" ry="6" fill="none" stroke="#f9a8d4" stroke-width="2"/>
+    <circle cx="1040" cy="345" r="3" fill="#f9a8d4"/>
+    <text x="1040" y="392" font-size="20" font-weight="700" fill="#ffffff">Ocular</text>
+    <text x="1040" y="414" font-size="13" fill="#9fb4d9">Eye-based markers</text>
+  </g>
+
+  <!-- Bus lines into fusion -->
+  <g stroke="#67e8f9" stroke-opacity="0.6" stroke-width="2" fill="none">
+    <line x1="160" y1="430" x2="160" y2="458"/>
+    <line x1="380" y1="430" x2="380" y2="458"/>
+    <line x1="600" y1="430" x2="600" y2="458"/>
+    <line x1="820" y1="430" x2="820" y2="458"/>
+    <line x1="1040" y1="430" x2="1040" y2="458"/>
+    <line x1="160" y1="458" x2="1040" y2="458"/>
+    <line x1="600" y1="458" x2="600" y2="488" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Fusion engine -->
+  <rect x="300" y="495" width="600" height="85" rx="16" fill="url(#accent)" fill-opacity="0.18" stroke="url(#accent)" stroke-width="2"/>
+  <text x="600" y="533" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">Fusion Engine</text>
+  <text x="600" y="560" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#c7d6f5">Per-modality models combined into one risk estimate</text>
+
+  <!-- Outputs -->
+  <g stroke="#67e8f9" stroke-opacity="0.6" stroke-width="2" fill="none">
+    <line x1="600" y1="580" x2="600" y2="598"/>
+    <line x1="235" y1="598" x2="965" y2="598"/>
+    <line x1="235" y1="598" x2="235" y2="618" marker-end="url(#arrow)"/>
+    <line x1="600" y1="598" x2="600" y2="618" marker-end="url(#arrow)"/>
+    <line x1="965" y1="598" x2="965" y2="618" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <rect x="60" y="622" width="350" height="52" rx="26" fill="#22d3ee" fill-opacity="0.15" stroke="#22d3ee"/>
+    <text x="235" y="655">Fused risk score</text>
+    <rect x="425" y="622" width="350" height="52" rx="26" fill="#a78bfa" fill-opacity="0.15" stroke="#a78bfa"/>
+    <text x="600" y="655">Confidence and risk band</text>
+    <rect x="790" y="622" width="350" height="52" rx="26" fill="#f472b6" fill-opacity="0.15" stroke="#f472b6"/>
+    <text x="965" y="655">Explainability heatmap</text>
+  </g>
+
+  <!-- Stack -->
+  <text x="60" y="717" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3" fill="#7a8fb8">BUILT WITH</text>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle" fill="#dbe6ff">
+    <rect x="60" y="728" width="130" height="32" rx="8" fill="#ffffff" fill-opacity="0.08"/><text x="125" y="749">React + Vite</text>
+    <rect x="204" y="728" width="130" height="32" rx="8" fill="#ffffff" fill-opacity="0.08"/><text x="269" y="749">Node + Express</text>
+    <rect x="348" y="728" width="130" height="32" rx="8" fill="#ffffff" fill-opacity="0.08"/><text x="413" y="749">Prisma + SQLite</text>
+    <rect x="492" y="728" width="130" height="32" rx="8" fill="#ffffff" fill-opacity="0.08"/><text x="557" y="749">Flask</text>
+    <rect x="636" y="728" width="130" height="32" rx="8" fill="#ffffff" fill-opacity="0.08"/><text x="701" y="749">scikit-learn</text>
+    <rect x="780" y="728" width="130" height="32" rx="8" fill="#ffffff" fill-opacity="0.08"/><text x="845" y="749">Docker</text>
+  </g>
+
+  <text x="1140" y="785" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#7a8fb8">Demonstration and research only. Do not enter real patient information.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3ZGE5ZWM3MC1jNDlhLTQ5OTQtOWI5Ny0wYWVkNjEwMTcyNmIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCQz59eNUSxsPiVgCCqYI2oAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxMDM2NWU1NC00MzVmLTQ0NTgtYTYwOC04MWZiNDk1ZWQzZTRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoX/oRMo2Io75TMGk9GI9vbgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMrZcVl4aqKwamSJ58FP/ufT44g2b0KPjKJoKMENo/v2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHjHgh5sDCeXvFGP3k66Mc4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINugrsLkaMTcoJgZeooSfZcFR/zVOCCOIgLTr2a7IjWWZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GShwZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjdkYTllYzcwLWM0OWEtNDk5NC05Yjk3LTBhZWQ2MTAxNzI2Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmE3MmRjZDgzLTIyYWEtNGViYy1iYTEwLTQzYTlhODAwZDRmNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAytlxWXhqorBqZInnwU/+59PjiDZvQo+MomgowQ2j+/aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgggRTKYGxgGF2LQ9vUZnGCt/s13wuvRLYCSGgKrCuUVMWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggFkjRDc07Tn0HnBywUc5EJE5Dy8YMNVYo7mqZ1oJC38x0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGpRb6q5T4DNP/C7gZ2q+M1hX8XqvB+OEL8sAkr+e2yejPdUazHe7z+RNt705mPEycLH9pzXx2+SvyVTJ3sZHmA=</c2pa:manifest></metadata></svg>
